@@ -1,0 +1,6 @@
+{
+  "name": "SwarmWar.Editor",
+  "rootNamespace": "SwarmWar.EditorTools",
+  "references": [],
+  "includePlatforms": ["Editor"]
+}
