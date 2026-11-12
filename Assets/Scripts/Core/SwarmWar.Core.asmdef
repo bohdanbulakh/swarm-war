@@ -1,0 +1,7 @@
+{
+  "name": "SwarmWar.Core",
+  "rootNamespace": "SwarmWar.Core",
+  "references": [],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}
