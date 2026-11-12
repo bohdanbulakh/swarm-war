@@ -1,0 +1,15 @@
+{
+  "growthPerLevel": 0.7,
+  "capBase": 20,
+  "capPerLevel": 15,
+  "upgradeCost": [
+    25,
+    50
+  ],
+  "hiveEmitInterval": 0.4,
+  "flowerEmitInterval": 1.0,
+  "unitSpeed": 85,
+  "guardRange": 80,
+  "guardInterval": 0.5,
+  "nodeBlockRadius": 12
+}

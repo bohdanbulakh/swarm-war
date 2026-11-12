@@ -1,0 +1,22 @@
+{
+  "name": "Перший рій",
+  "nameEn": "First Swarm",
+  "season": "spring",
+  "par": 35,
+  "hint": "Клікніть жовтий вулик, потім сірий (або протягніть від одного до іншого) — бджоли полетять і захоплять його. Знищіть усі гнізда шершнів.",
+  "hintEn": "Click the yellow hive, then the grey one (or drag from one to the other) — bees will fly over and capture it. Destroy all the hornet nests.",
+  "stock": 0,
+  "ai": [
+    { "owner": 2, "thinkInterval": 4.5, "minBeesToAttack": 15, "caution": 1.2, "income": 0, "delay": 8, "grow": 1, "flowers": 0, "flowerAfter": 1 }
+  ],
+  "nodes": [
+    { "kind": "hive", "x": 160, "y": 320, "owner": 1, "count": 10, "level": 1 },
+    { "kind": "hive", "x": 400, "y": 200, "owner": 0, "count": 5, "level": 1 },
+    { "kind": "hive", "x": 400, "y": 440, "owner": 0, "count": 5, "level": 1 },
+    { "kind": "hive", "x": 640, "y": 320, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 820, "y": 320, "owner": 2, "count": 10, "level": 1 }
+  ],
+  "rocks": [],
+  "webs": [],
+  "weather": []
+}
