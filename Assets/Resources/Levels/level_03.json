@@ -1,0 +1,25 @@
+{
+  "name": "Вартове гніздо",
+  "nameEn": "Guard Nest",
+  "season": "spring",
+  "par": 45,
+  "hint": "Гніздо з колом збиває всіх чужих, хто пролітає поруч. Обійдіть його або захопіть — тоді воно стрілятиме по ворогах.",
+  "hintEn": "The nest with a circle shoots down every stranger flying nearby. Go around it or capture it — then it will fire at your enemies.",
+  "stock": 0,
+  "ai": [
+    { "owner": 2, "thinkInterval": 4, "minBeesToAttack": 14, "caution": 1.15, "income": 0.2, "delay": 6, "grow": 1, "flowers": 0, "flowerAfter": 1 }
+  ],
+  "nodes": [
+    { "kind": "hive", "x": 120, "y": 320, "owner": 1, "count": 12, "level": 1 },
+    { "kind": "flower", "x": 120, "y": 500, "gain": 1 },
+    { "kind": "guard", "x": 480, "y": 320, "owner": 0, "count": 12, "level": 1 },
+    { "kind": "hive", "x": 360, "y": 140, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 360, "y": 500, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 660, "y": 140, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 660, "y": 500, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 320, "owner": 2, "count": 14, "level": 1 }
+  ],
+  "rocks": [],
+  "webs": [],
+  "weather": []
+}
