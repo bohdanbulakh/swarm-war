@@ -120,5 +120,66 @@ namespace SwarmWar.Tests
             Assert.Greater(hitsOnSecond, 5f);
             Assert.LessOrEqual(System.Math.Abs(hitsOnFirst - hitsOnSecond), 2f, "bees must be split evenly between the routes");
         }
+
+        private static NodeData Guard(float x, int owner, float count)
+        {
+            // Slightly off the line of hives (y = 300): does not block the route but reaches it.
+            return new NodeData { kind = "guard", x = x, y = 360, owner = owner, count = count };
+        }
+
+        /// <summary>Runs the simulation and counts how many times the guards fired.</summary>
+        private static int RunCountingShots(SwarmSim sim, float seconds)
+        {
+            int shots = 0;
+            Shot lastSeen = null;
+            for (float elapsed = 0; elapsed < seconds; elapsed += 0.05f)
+            {
+                sim.Update(0.05f);
+                foreach (var shot in sim.Shots)
+                {
+                    if (shot == lastSeen) continue;
+                    lastSeen = shot;
+                    shots++;
+                }
+            }
+            return shots;
+        }
+
+        [Test]
+        public void Guard_ShootsEnemyBeesFlyingPast()
+        {
+            // The player's route from 100 to 500 passes an enemy guard nest near point 300.
+            var withGuard = CreateSim(Hive(100, 1, 20), Guard(300, 2, 10), Hive(500, 0, 30));
+            var withoutGuard = CreateSim(Hive(100, 1, 20), Hive(500, 0, 30), Hive(900, 2, 5));   // a distant enemy so that the level does not end right away
+            withGuard.ToggleRoute(0, 2);
+            withoutGuard.ToggleRoute(0, 1);
+
+            int killed = 0;
+            withGuard.BeeKilled += (bee, byGuard) => killed++;
+            int shots = RunCountingShots(withGuard, 8);
+            Run(withoutGuard, 8);
+
+            Assert.AreEqual(shots, killed, "an event must arrive for every bee shot down");
+
+            Assert.Greater(shots, 3);
+            Assert.Greater(withGuard.Nodes[2].Count, withoutGuard.Nodes[1].Count, "with a guard, fewer bees must reach the target");
+        }
+
+        [Test]
+        public void Guard_DoesNotShootBeesOfItsOwner()
+        {
+            var sim = CreateSim(Hive(100, 1, 20), Guard(300, 1, 10), Hive(500, 0, 30), Hive(900, 2, 5));
+            sim.ToggleRoute(0, 2);
+            Assert.AreEqual(0, RunCountingShots(sim, 8));
+        }
+
+        [Test]
+        public void Guard_CanBeCapturedAndThenDefendsNewOwner()
+        {
+            var sim = CreateSim(Hive(100, 1, 40, 3), Guard(300, 2, 5), Hive(900, 2, 10));
+            sim.ToggleRoute(0, 1);
+            Run(sim, 15);
+            Assert.AreEqual(SwarmSim.Player, sim.Nodes[1].Owner);
+        }
     }
 }
