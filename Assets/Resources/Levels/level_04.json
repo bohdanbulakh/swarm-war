@@ -1,0 +1,32 @@
+{
+  "name": "Кам'яна гряда",
+  "nameEn": "Stone Ridge",
+  "season": "summer",
+  "par": 75,
+  "hint": "Через каміння маршрут не прокласти. Прохід лише один — хто його тримає, той і виграє.",
+  "hintEn": "A route cannot cross rocks. There is only one passage — whoever holds it wins.",
+  "stock": 0,
+  "ai": [
+    { "owner": 2, "thinkInterval": 4, "minBeesToAttack": 14, "caution": 1.1, "income": 0.1, "delay": 6, "grow": 0.6, "flowers": 0, "flowerAfter": 1 }
+  ],
+  "nodes": [
+    { "kind": "hive", "x": 120, "y": 200, "owner": 1, "count": 10, "level": 1 },
+    { "kind": "hive", "x": 120, "y": 440, "owner": 1, "count": 10, "level": 1 },
+    { "kind": "flower", "x": 240, "y": 320, "gain": 1 },
+    { "kind": "hive", "x": 360, "y": 320, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 300, "y": 80, "owner": 0, "count": 5, "level": 1 },
+    { "kind": "hive", "x": 300, "y": 560, "owner": 0, "count": 5, "level": 1 },
+    { "kind": "hive", "x": 600, "y": 320, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 660, "y": 80, "owner": 0, "count": 5, "level": 1 },
+    { "kind": "hive", "x": 660, "y": 560, "owner": 0, "count": 5, "level": 1 },
+    { "kind": "flower", "x": 720, "y": 320, "gain": 1 },
+    { "kind": "hive", "x": 840, "y": 200, "owner": 2, "count": 12, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 440, "owner": 2, "count": 12, "level": 1 }
+  ],
+  "rocks": [
+    { "x1": 480, "y1": 50, "x2": 480, "y2": 250 },
+    { "x1": 480, "y1": 390, "x2": 480, "y2": 590 }
+  ],
+  "webs": [],
+  "weather": []
+}
