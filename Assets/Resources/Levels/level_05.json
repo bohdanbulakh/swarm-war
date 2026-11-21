@@ -1,0 +1,28 @@
+{
+  "name": "Оси на клумбах",
+  "nameEn": "Wasps on the Flower Beds",
+  "season": "summer",
+  "par": 80,
+  "hint": "Оси обережніші за шершнів, зате збирають мед і покращують свої гнізда. Не віддавайте їм клумби.",
+  "hintEn": "Wasps are more cautious than hornets, but they gather honey and upgrade their nests. Don't let them have the flower beds.",
+  "stock": 0,
+  "ai": [
+    { "owner": 3, "thinkInterval": 3.5, "minBeesToAttack": 14, "caution": 1.2, "income": 0, "delay": 5, "grow": 1, "flowers": 2, "flowerAfter": 2 }
+  ],
+  "nodes": [
+    { "kind": "hive", "x": 120, "y": 480, "owner": 1, "count": 12, "level": 1 },
+    { "kind": "flower", "x": 300, "y": 180, "gain": 1 },
+    { "kind": "flower", "x": 480, "y": 300, "gain": 2 },
+    { "kind": "flower", "x": 660, "y": 480, "gain": 1 },
+    { "kind": "hive", "x": 120, "y": 180, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 360, "y": 420, "owner": 0, "count": 7, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 120, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 540, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 600, "y": 240, "owner": 0, "count": 7, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 420, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 120, "owner": 3, "count": 12, "level": 1 }
+  ],
+  "rocks": [],
+  "webs": [],
+  "weather": []
+}
