@@ -181,5 +181,49 @@ namespace SwarmWar.Tests
             Run(sim, 15);
             Assert.AreEqual(SwarmSim.Player, sim.Nodes[1].Owner);
         }
+
+        /// <summary>How many seconds the first bee takes to fly from the hive at 100 to the hive at 500 with wind along the X axis.</summary>
+        private static float FlightTimeInWind(float windX)
+        {
+            var level = new LevelData
+            {
+                par = 60,
+                nodes = new[] { Hive(100, 1, 20), Hive(500, 0, 30), Hive(900, 2, 5) },
+                weather = new[] { new WeatherData { start = 0, duration = 100, type = "wind", windX = windX } }
+            };
+            var sim = new SwarmSim(level, new Balance());
+            sim.ToggleRoute(0, 1);
+            while (sim.Nodes[1].Count >= 30 && sim.Time < 60) sim.Update(0.05f);
+            return sim.Time;
+        }
+
+        [Test]
+        public void Wind_SpeedsUpBeesFlyingDownwindAndSlowsThoseFlyingUpwind()
+        {
+            float calm = FlightTimeInWind(0), tailwind = FlightTimeInWind(1), headwind = FlightTimeInWind(-1);
+            Assert.Less(tailwind, calm * 0.85f);
+            Assert.Greater(headwind, calm * 1.3f);
+        }
+
+        [Test]
+        public void Win_WhenLastEnemyHiveIsCaptured()
+        {
+            var sim = CreateSim(Hive(100, 1, 40, 3), Hive(300, 2, 3));
+            sim.ToggleRoute(0, 1);
+            Run(sim, 15);
+            Assert.IsTrue(sim.IsOver);
+            Assert.IsTrue(sim.IsWon);
+            Assert.AreEqual(3, sim.Stars);
+        }
+
+        [Test]
+        public void Lose_WhenPlayerHasNoHives()
+        {
+            var sim = CreateSim(Hive(100, 1, 2), Hive(300, 2, 40, 3));
+            sim.ToggleRoute(1, 0);
+            Run(sim, 15);
+            Assert.IsTrue(sim.IsOver);
+            Assert.IsFalse(sim.IsWon);
+        }
     }
 }
