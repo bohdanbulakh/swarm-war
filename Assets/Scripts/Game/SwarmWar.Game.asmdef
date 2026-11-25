@@ -1,0 +1,6 @@
+{
+  "name": "SwarmWar.Game",
+  "rootNamespace": "SwarmWar.Game",
+  "references": ["SwarmWar.Core"],
+  "autoReferenced": true
+}
