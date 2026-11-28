@@ -1,0 +1,34 @@
+{
+  "name": "Матка шершнів",
+  "nameEn": "Hornet Queen",
+  "season": "final",
+  "par": 150,
+  "hint": "Гніздо матки величезне і прикрите вартовими. Тонкою цівкою його не взяти: зведіть кілька маршрутів в одну ціль — утвориться клубок.",
+  "hintEn": "The queen's nest is huge and covered by guards. A thin trickle won't take it: bring several routes to one target to form a clump.",
+  "stock": 60,
+  "ai": [
+    { "owner": 2, "thinkInterval": 4.5, "minBeesToAttack": 16, "caution": 1.3, "income": 0.1, "delay": 35, "grow": 0.45, "flowers": 0, "flowerAfter": 1 }
+  ],
+  "nodes": [
+    { "kind": "hive", "x": 120, "y": 200, "owner": 1, "count": 16, "level": 1 },
+    { "kind": "hive", "x": 120, "y": 440, "owner": 1, "count": 16, "level": 1 },
+    { "kind": "flower", "x": 120, "y": 320, "gain": 2 },
+    { "kind": "flower", "x": 360, "y": 80, "gain": 1 },
+    { "kind": "flower", "x": 360, "y": 560, "gain": 1 },
+    { "kind": "hive", "x": 300, "y": 320, "owner": 0, "count": 10, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 200, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 440, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 600, "y": 320, "owner": 0, "count": 14, "level": 1 },
+    { "kind": "guard", "x": 720, "y": 200, "owner": 2, "count": 10, "level": 1 },
+    { "kind": "guard", "x": 720, "y": 440, "owner": 2, "count": 10, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 320, "owner": 2, "count": 35, "level": 2 },
+    { "kind": "hive", "x": 780, "y": 80, "owner": 2, "count": 10, "level": 1 },
+    { "kind": "hive", "x": 780, "y": 560, "owner": 2, "count": 10, "level": 1 }
+  ],
+  "rocks": [
+    { "x1": 600, "y1": 50, "x2": 600, "y2": 205 },
+    { "x1": 600, "y1": 435, "x2": 600, "y2": 590 }
+  ],
+  "webs": [],
+  "weather": []
+}
