@@ -7,137 +7,30 @@
   "hintEn": "In a web the swarm flies three times slower. The wind blows west: it helps the hornets and hinders you.",
   "stock": 0,
   "ai": [
-    {
-      "owner": 2,
-      "thinkInterval": 4,
-      "minBeesToAttack": 15,
-      "caution": 1.2,
-      "income": 0.15,
-      "delay": 14,
-      "grow": 0.6,
-      "flowers": 0,
-      "flowerAfter": 1
-    }
+    { "owner": 2, "thinkInterval": 4, "minBeesToAttack": 15, "caution": 1.2, "income": 0.15, "delay": 14, "grow": 0.6, "flowers": 0, "flowerAfter": 1 }
   ],
   "nodes": [
-    {
-      "kind": "hive",
-      "x": 120,
-      "y": 320,
-      "owner": 1,
-      "count": 12,
-      "level": 1
-    },
-    {
-      "kind": "flower",
-      "x": 120,
-      "y": 500,
-      "gain": 1
-    },
-    {
-      "kind": "flower",
-      "x": 120,
-      "y": 140,
-      "gain": 1
-    },
-    {
-      "kind": "hive",
-      "x": 300,
-      "y": 260,
-      "owner": 0,
-      "count": 6,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 300,
-      "y": 440,
-      "owner": 0,
-      "count": 6,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 480,
-      "y": 140,
-      "owner": 0,
-      "count": 8,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 480,
-      "y": 500,
-      "owner": 0,
-      "count": 8,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 660,
-      "y": 260,
-      "owner": 0,
-      "count": 6,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 660,
-      "y": 380,
-      "owner": 0,
-      "count": 6,
-      "level": 1
-    },
-    {
-      "kind": "guard",
-      "x": 780,
-      "y": 320,
-      "owner": 2,
-      "count": 10,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 840,
-      "y": 200,
-      "owner": 2,
-      "count": 9,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 840,
-      "y": 440,
-      "owner": 2,
-      "count": 9,
-      "level": 1
-    }
+    { "kind": "hive", "x": 120, "y": 320, "owner": 1, "count": 12, "level": 1 },
+    { "kind": "flower", "x": 120, "y": 500, "gain": 1 },
+    { "kind": "flower", "x": 120, "y": 140, "gain": 1 },
+    { "kind": "hive", "x": 300, "y": 260, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 300, "y": 440, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 140, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 500, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 660, "y": 260, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "hive", "x": 660, "y": 380, "owner": 0, "count": 6, "level": 1 },
+    { "kind": "guard", "x": 780, "y": 320, "owner": 2, "count": 10, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 200, "owner": 2, "count": 9, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 440, "owner": 2, "count": 9, "level": 1 }
   ],
   "rocks": [],
   "webs": [
-    {
-      "x": 480,
-      "y": 320,
-      "radius": 80
-    },
-    {
-      "x": 300,
-      "y": 140,
-      "radius": 55
-    },
-    {
-      "x": 660,
-      "y": 500,
-      "radius": 55
-    }
+    { "x": 480, "y": 320, "radius": 80 },
+    { "x": 300, "y": 140, "radius": 55 },
+    { "x": 660, "y": 500, "radius": 55 }
   ],
   "weather": [
-    {
-      "start": 40,
-      "duration": 20,
-      "type": "wind",
-      "windX": -1,
-      "windY": 0
-    }
+    { "start": 40, "duration": 20, "type": "wind", "windX": -1, "windY": 0 },
+    { "start": 95, "duration": 20, "type": "wind", "windX": -1, "windY": 0 }
   ]
 }
