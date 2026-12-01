@@ -7,130 +7,27 @@
   "hintEn": "In autumn the nectar runs out, and rain stops all flights. Hornets and wasps fight each other too — use that.",
   "stock": 45,
   "ai": [
-    {
-      "owner": 2,
-      "thinkInterval": 3.5,
-      "minBeesToAttack": 13,
-      "caution": 1.05,
-      "income": 0.2,
-      "delay": 8,
-      "grow": 0.65,
-      "flowers": 0,
-      "flowerAfter": 1
-    },
-    {
-      "owner": 3,
-      "thinkInterval": 3.5,
-      "minBeesToAttack": 14,
-      "caution": 1.2,
-      "income": 0,
-      "delay": 8,
-      "grow": 0.65,
-      "flowers": 2,
-      "flowerAfter": 2
-    }
+    { "owner": 2, "thinkInterval": 3.5, "minBeesToAttack": 13, "caution": 1.05, "income": 0.2, "delay": 8, "grow": 0.65, "flowers": 0, "flowerAfter": 1 },
+    { "owner": 3, "thinkInterval": 3.5, "minBeesToAttack": 14, "caution": 1.2, "income": 0, "delay": 8, "grow": 0.65, "flowers": 2, "flowerAfter": 2 }
   ],
   "nodes": [
-    {
-      "kind": "hive",
-      "x": 120,
-      "y": 500,
-      "owner": 1,
-      "count": 14,
-      "level": 1
-    },
-    {
-      "kind": "flower",
-      "x": 120,
-      "y": 320,
-      "gain": 1
-    },
-    {
-      "kind": "flower",
-      "x": 480,
-      "y": 320,
-      "gain": 2
-    },
-    {
-      "kind": "flower",
-      "x": 720,
-      "y": 500,
-      "gain": 1
-    },
-    {
-      "kind": "hive",
-      "x": 300,
-      "y": 440,
-      "owner": 0,
-      "count": 7,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 300,
-      "y": 200,
-      "owner": 0,
-      "count": 8,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 480,
-      "y": 560,
-      "owner": 0,
-      "count": 7,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 480,
-      "y": 140,
-      "owner": 0,
-      "count": 8,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 660,
-      "y": 320,
-      "owner": 0,
-      "count": 9,
-      "level": 1
-    },
-    {
-      "kind": "guard",
-      "x": 480,
-      "y": 440,
-      "owner": 0,
-      "count": 10,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 840,
-      "y": 140,
-      "owner": 2,
-      "count": 14,
-      "level": 1
-    },
-    {
-      "kind": "hive",
-      "x": 840,
-      "y": 500,
-      "owner": 3,
-      "count": 14,
-      "level": 1
-    }
+    { "kind": "hive", "x": 120, "y": 500, "owner": 1, "count": 14, "level": 1 },
+    { "kind": "flower", "x": 120, "y": 320, "gain": 1 },
+    { "kind": "flower", "x": 480, "y": 320, "gain": 2 },
+    { "kind": "flower", "x": 720, "y": 500, "gain": 1 },
+    { "kind": "hive", "x": 300, "y": 440, "owner": 0, "count": 7, "level": 1 },
+    { "kind": "hive", "x": 300, "y": 200, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 560, "owner": 0, "count": 7, "level": 1 },
+    { "kind": "hive", "x": 480, "y": 140, "owner": 0, "count": 8, "level": 1 },
+    { "kind": "hive", "x": 660, "y": 320, "owner": 0, "count": 9, "level": 1 },
+    { "kind": "guard", "x": 480, "y": 440, "owner": 0, "count": 10, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 140, "owner": 2, "count": 14, "level": 1 },
+    { "kind": "hive", "x": 840, "y": 500, "owner": 3, "count": 14, "level": 1 }
   ],
   "rocks": [],
   "webs": [],
   "weather": [
-    {
-      "start": 40,
-      "duration": 12,
-      "type": "rain",
-      "windX": 0,
-      "windY": 0
-    }
+    { "start": 40, "duration": 12, "type": "rain", "windX": 0, "windY": 0 },
+    { "start": 95, "duration": 12, "type": "rain", "windX": 0, "windY": 0 }
   ]
 }
