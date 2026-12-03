@@ -20,7 +20,7 @@ namespace SwarmWar.Game
             public float Radius, Height;
         }
 
-        private const float NodeRadius = 0.32f;         // half the width of a hive or flower bed including its label
+        private const float NodeRadius = 0.42f;         // half the width of a hive or flower bed including its label
         private const float LabelHeight = 0.3f;         // room above the figure for the number and level marks
         private const float FlowerHeight = 0.5f;
 
