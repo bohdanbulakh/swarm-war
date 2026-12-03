@@ -1,15 +1,23 @@
 {
-  "growthPerLevel": 0.7,
+  "growthPerLevel": 0.8,
   "capBase": 20,
-  "capPerLevel": 15,
+  "capPerLevel": 20,
   "upgradeCost": [
-    25,
-    50
+    30,
+    60
   ],
-  "hiveEmitInterval": 0.4,
+  "hiveEmitInterval": 0.33,
   "flowerEmitInterval": 1.0,
-  "unitSpeed": 85,
-  "guardRange": 80,
-  "guardInterval": 0.5,
-  "nodeBlockRadius": 12
+  "unitSpeed": 95,
+  "guardRange": 95,
+  "guardInterval": 0.45,
+  "nodeBlockRadius": 12,
+  "webSlow": 0.35,
+  "windFactor": 0.4,
+  "clumpArrivals": 6,
+  "clumpWindow": 1.0,
+  "clumpDamage": 1.5,
+  "arriveRadius": 18,
+  "collideRadius": 7,
+  "aiRange": 460
 }
