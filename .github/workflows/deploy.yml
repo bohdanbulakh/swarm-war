@@ -1,0 +1,100 @@
+name: Deploy
+
+# Every push to main goes to production.
+# build: the WebGL player, on a GitHub-hosted runner with GameCI (the Unity
+#   editor has no arm64 Linux build, so it cannot run on the server).
+#   Needs the repository secrets UNITY_EMAIL, UNITY_PASSWORD and UNITY_LICENSE
+#   (or UNITY_SERIAL for a Pro license) — see README, "Deployment".
+# deploy: on the self-hosted runner on the server itself (label swarm-war), so
+#   nothing has to reach the server from outside; deploy/release.sh puts the
+#   build live in /home/ubuntu/swarm-war. A failed build leaves the site alone.
+# Without CI secrets the same deploy runs from a desktop: deploy/deploy-local.sh.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '.idea/**'
+      - 'deploy/build-webgl.sh'
+      - 'deploy/deploy-local.sh'
+      - 'deploy/.env.example'
+
+# One deploy at a time; a newer push waits rather than cancelling one midway
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check the Unity secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || { [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; }; then
+            echo "::error::Set UNITY_EMAIL, UNITY_PASSWORD and UNITY_LICENSE (or UNITY_SERIAL) in the repository secrets, or deploy with deploy/deploy-local.sh"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Restore the Library folder
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-WebGL-
+
+      - name: Build WebGL
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: WebGL
+          buildMethod: SwarmWar.EditorTools.WebGLBuild.Build
+          buildsPath: build
+          buildName: WebGL
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: webgl
+          path: build/WebGL/WebGL
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, swarm-war]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the deploy files
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: deploy
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: webgl
+          path: ${{ runner.temp }}/webgl
+
+      - name: Release
+        run: deploy/release.sh "$RUNNER_TEMP/webgl" "$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/webgl"

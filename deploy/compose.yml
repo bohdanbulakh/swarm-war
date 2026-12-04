@@ -1,0 +1,48 @@
+# Production stack on the Oracle server (arm64), in /home/ubuntu/swarm-war.
+# deploy/release.sh copies this file and nginx.conf there on every deploy and puts
+# each WebGL build into releases/<id>; releases/current points at the live one.
+# Variables: /home/ubuntu/swarm-war/.env (template: deploy/.env.example). By hand:
+#   cd /home/ubuntu/swarm-war && docker compose up -d
+# The site is published on loopback only (Docker publishes ports past ufw, so
+# never 0.0.0.0 here); the internet reaches it through the cloudflared service.
+#
+# Online mode later: a game server becomes one more service here, and nginx
+# passes its path (for example /ws) to it.
+name: swarm-war
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  web:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3400}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./releases:/srv/releases:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+      start_interval: 1s
+
+  # The project's own Cloudflare tunnel; its public hostname points at
+  # http://web:80. Runs when COMPOSE_PROFILES in .env includes "tunnel"
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    logging: *logging
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - web
