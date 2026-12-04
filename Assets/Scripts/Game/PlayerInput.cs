@@ -15,7 +15,7 @@ namespace SwarmWar.Game
     /// </summary>
     internal class PlayerInput
     {
-        private const float NodeClickRadius = 26f;
+        private const float NodeClickRadius = 36f;
         private const float RouteClickDistance = 9f;
         private const float CutStartDistance = 6f;      // a shorter move counts as a click, not a cut
         public const float CutTrailSeconds = 0.22f;     // how long the cut trail lives
