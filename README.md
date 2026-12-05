@@ -63,3 +63,31 @@ Use only CC0-licensed models and record the source in the GDD.
 The interface font is [Noto Sans Display](https://fonts.google.com/noto/specimen/Noto+Sans+Display) (SIL OFL 1.1 license), located in `Assets/Resources/Fonts`. The look of buttons, cards and icons is drawn from code in `Assets/Scripts/Game/UiSkin.cs`.
 
 The camera angle is set by the `Pitch` and `Yaw` constants in `CameraRig.cs`.
+
+## Deployment
+
+The game runs in the browser as a WebGL build, served by nginx on the project's server (Oracle, arm64) and reached through a Cloudflare tunnel.
+
+| Path | Contents |
+|---|---|
+| `.github/workflows/deploy.yml` | Every push to `main`: builds WebGL with GameCI on GitHub, then the self-hosted runner on the server puts it live |
+| `deploy/release.sh` | Runs on the server: copies a build to `releases/<id>`, switches `releases/current` to it, starts the stack and checks the site |
+| `deploy/compose.yml`, `deploy/nginx.conf` | The stack: nginx and cloudflared |
+| `deploy/build-webgl.sh` | Local WebGL build (needs the WebGL module: `unity install-modules --editor-version 6000.7.0f1 -m webgl`) |
+| `deploy/deploy-local.sh` | Local build and deploy over ssh, without GitHub Actions (`DEPLOY_SSH`, default `oci-connect`) |
+
+On the server everything lives in `/home/ubuntu/swarm-war`: `compose.yml`, `nginx.conf`, `release.sh`, `.env` (template: `deploy/.env.example`) and `releases/`. The site answers on `127.0.0.1:3400` on the server itself.
+
+One-time setup:
+
+1. Repository secrets for the build: `UNITY_EMAIL`, `UNITY_PASSWORD` and `UNITY_LICENSE` (contents of a `.ulf` file) or `UNITY_SERIAL` (Pro). Unity no longer issues `.ulf` files for Personal licenses through manual activation, so until these exist, deploy with `deploy/deploy-local.sh`.
+2. The runner on the server, as `ubuntu`, with the label `swarm-war` (token: repository Settings -> Actions -> Runners -> New self-hosted runner, Linux ARM64):
+   ```bash
+   mkdir ~/swarm-war-runner && cd ~/swarm-war-runner
+   # download and unpack actions-runner-linux-arm64 as shown on that page, then:
+   ./config.sh --url https://github.com/bohdanbulakh/swarm-war --token <token> --labels swarm-war --name oracle-arm --unattended
+   sudo ./svc.sh install ubuntu && sudo ./svc.sh start
+   ```
+3. The domain: a Cloudflare tunnel with the public hostname `<domain> -> http://web:80`; its token goes to `TUNNEL_TOKEN` in `.env`, and `COMPOSE_PROFILES=tunnel`. Then `cd ~/swarm-war && docker compose up -d`.
+
+Rollback to the previous build, on the server: `~/swarm-war/release.sh --rollback` (or `--rollback <id>` with an id from `~/swarm-war/releases`).
