@@ -4,7 +4,9 @@
 # Variables: /home/ubuntu/swarm-war/.env (template: deploy/.env.example). By hand:
 #   cd /home/ubuntu/swarm-war && docker compose up -d
 # The site is published on loopback only (Docker publishes ports past ufw, so
-# never 0.0.0.0 here); the internet reaches it through the cloudflared service.
+# never 0.0.0.0 here). The internet reaches it through the server's Cloudflare
+# tunnel (cloudflared systemd service on the host, tunnel my-server-oracle):
+# a route <domain> -> http://localhost:3400.
 #
 # Online mode later: a game server becomes one more service here, and nginx
 # passes its path (for example /ws) to it.
@@ -34,15 +36,3 @@ services:
       start_period: 5s
       start_interval: 1s
 
-  # The project's own Cloudflare tunnel; its public hostname points at
-  # http://web:80. Runs when COMPOSE_PROFILES in .env includes "tunnel"
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    restart: unless-stopped
-    logging: *logging
-    profiles: [tunnel]
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
-    depends_on:
-      - web

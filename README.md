@@ -66,13 +66,13 @@ The camera angle is set by the `Pitch` and `Yaw` constants in `CameraRig.cs`.
 
 ## Deployment
 
-The game runs in the browser as a WebGL build, served by nginx on the project's server (Oracle, arm64) and reached through a Cloudflare tunnel.
+The game runs in the browser as a WebGL build, served by nginx on the project's server (Oracle, arm64) and reached through the server's Cloudflare tunnel.
 
 | Path | Contents |
 |---|---|
 | `.github/workflows/deploy.yml` | Every push to `main`: builds WebGL with GameCI on GitHub, then the self-hosted runner on the server puts it live |
 | `deploy/release.sh` | Runs on the server: copies a build to `releases/<id>`, switches `releases/current` to it, starts the stack and checks the site |
-| `deploy/compose.yml`, `deploy/nginx.conf` | The stack: nginx and cloudflared |
+| `deploy/compose.yml`, `deploy/nginx.conf` | The stack: nginx |
 | `deploy/build-webgl.sh` | Local WebGL build (needs the WebGL module: `unity install-modules --editor-version 6000.7.0f1 -m webgl`) |
 | `deploy/deploy-local.sh` | Local build and deploy over ssh, without GitHub Actions (`DEPLOY_SSH`, default `oci-connect`) |
 
@@ -88,6 +88,6 @@ One-time setup:
    ./config.sh --url https://github.com/bohdanbulakh/swarm-war --token <token> --labels swarm-war --name oracle-arm --unattended
    sudo ./svc.sh install ubuntu && sudo ./svc.sh start
    ```
-3. The domain: a Cloudflare tunnel with the public hostname `<domain> -> http://web:80`; its token goes to `TUNNEL_TOKEN` in `.env`, and `COMPOSE_PROFILES=tunnel`. Then `cd ~/swarm-war && docker compose up -d`.
+3. The domain: a route `<domain> -> http://localhost:3400` (Published application) in the server's tunnel `my-server-oracle`. Its agent is the host's `cloudflared` systemd service, updated with apt from pkg.cloudflare.com.
 
 Rollback to the previous build, on the server: `~/swarm-war/release.sh --rollback` (or `--rollback <id>` with an id from `~/swarm-war/releases`).
