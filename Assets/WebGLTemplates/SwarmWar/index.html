@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+    <title>Війна роїв · Swarm War</title>
+    <meta name="description" content="Strategy game about capturing hives with streams of bees. Стратегія про захоплення вуликів потоками бджіл.">
+    <meta name="theme-color" content="#262a1c">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffc53a' d='M17 2L30.86 10V26L17 34L3.14 26V10z'/%3E%3Cpath fill='%23dc930f' d='M47 2L60.86 10V26L47 34L33.14 26V10z'/%3E%3Cpath fill='%237a5230' d='M32 29L45.86 37V53L32 61L18.14 53V37z'/%3E%3C/svg%3E">
+    <style>
+      /* Colours follow Assets/Scripts/Game/Palette.cs, so the loading card turns into the game's menu card */
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #262a1c; }
+      #unity-canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; background: #262a1c; outline: none; }
+      #loader {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: #262a1c; transition: opacity .35s ease;
+        font-family: "Noto Sans Display", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      #loader.done { opacity: 0; pointer-events: none; }
+      .card {
+        width: min(420px, 84vw); padding: 32px 36px 28px; box-sizing: border-box; text-align: center;
+        background: #fff5da; border-radius: 24px;
+        box-shadow: 0 6px 0 #e9d3a2, 0 14px 40px rgba(0, 0, 0, .32);
+      }
+      .logo { width: 72px; height: 72px; }
+      h1 { margin: 10px 0 22px; color: #4a2c12; font-size: 40px; font-weight: 800; line-height: 1.1; }
+      .track {
+        height: 16px; border-radius: 10px; overflow: hidden;
+        background: #f6e2b3; box-shadow: inset 0 0 0 2px #d6b97c;
+      }
+      .fill {
+        height: 100%; width: 0; border-radius: 10px; transition: width .2s ease;
+        background: #ffc53a; box-shadow: inset 0 -3px 0 #dc930f, inset 0 0 0 2px #8a5200;
+      }
+      .status { margin-top: 12px; color: #8d6e4b; font-size: 15px; font-weight: 600; min-height: 1.4em; }
+      .error .status { color: #c9452c; }
+      @media (prefers-reduced-motion: reduce) { #loader, .fill { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loader">
+      <div class="card">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="#ffc53a" d="M17 2L30.86 10V26L17 34L3.14 26V10z"/>
+          <path fill="#dc930f" d="M47 2L60.86 10V26L47 34L33.14 26V10z"/>
+          <path fill="#7a5230" d="M32 29L45.86 37V53L32 61L18.14 53V37z"/>
+        </svg>
+        <h1 id="title">Війна роїв</h1>
+        <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div>
+        <div class="status" id="status"></div>
+      </div>
+    </div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      // The game picks Ukrainian on a Ukrainian system and English otherwise (Loc.cs); the loader does the same
+      var uk = /^uk\b/i.test(navigator.language || "");
+      var text = uk
+        ? { title: "Війна роїв", loading: "Завантаження", failed: "Не вдалося запустити гру. Оновіть сторінку або відкрийте її в іншому браузері." }
+        : { title: "Swarm War", loading: "Loading", failed: "The game could not start. Reload the page or open it in another browser." };
+      document.documentElement.lang = uk ? "uk" : "en";
+      document.getElementById("title").textContent = text.title;
+
+      var loader = document.getElementById("loader");
+      var fill = document.getElementById("fill");
+      var statusText = document.getElementById("status");
+      var bar = fill.parentNode;
+      function progress(value) {
+        var percent = Math.round(value * 100);
+        fill.style.width = percent + "%";
+        bar.setAttribute("aria-valuenow", percent);
+        statusText.textContent = text.loading + "… " + percent + "%";
+      }
+      progress(0);
+
+      var canvas = document.getElementById("unity-canvas");
+      createUnityInstance(canvas, {
+        arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Unity warnings and errors stay in the console instead of banners over the game
+        showBanner: function (message, type) { if (type === "error") console.error(message); else console.warn(message); },
+      }, progress).then(function () {
+        progress(1);
+        loader.classList.add("done");
+        setTimeout(function () { loader.remove(); }, 400);
+        canvas.focus();
+      }).catch(function (message) {
+        console.error(message);
+        loader.querySelector(".card").classList.add("error");
+        statusText.textContent = text.failed;
+      });
+    </script>
+  </body>
+</html>
