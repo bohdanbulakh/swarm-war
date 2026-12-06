@@ -6,14 +6,20 @@ namespace SwarmWar.Game
 {
     /// <summary>
     /// IMGUI interface: HUD pills during a battle and the menu, help, brief, pause and result screens.
-    /// Sizes are given for a layout 600 pixels high and are multiplied by the screen scale (method P);
-    /// the look of the elements is described in <see cref="UiSkin"/>.
+    /// Sizes are given for a layout 600 pixels high and are multiplied by the screen scale (method P); the scale also
+    /// shrinks so that the layout is at least <see cref="WideDesignWidth"/> wide, or <see cref="NarrowDesignWidth"/>
+    /// on an upright (narrow) screen, where the menus take one column of cards fewer and the HUD may take two rows.
+    /// The look of the elements is described in <see cref="UiSkin"/>.
     /// </summary>
     internal class GameUi
     {
         private const float DesignHeight = 600f;
+        private const float WideDesignWidth = 760f, NarrowDesignWidth = 400f;
+        private const float NarrowBelowAspect = 0.85f;  // width / height of an upright screen (the same bound as the camera's)
         private const float CompactBelowWidth = 900f;   // on a narrow screen the HUD shortens its labels
-        private const int LevelsPerMenuRow = 4;
+        private const float TinyBelowWidth = 560f;      // and below this it drops the time goal too
+        private const int LevelsPerMenuRow = 4, LevelsPerNarrowMenuRow = 2;
+        private const float NarrowMessagesHeight = 112f;  // room for a four-line message
         private const float EnterSeconds = 0.18f;       // card appearance
         private const float StarPopSeconds = 0.3f, StarPopDelay = 0.17f;
 
@@ -24,6 +30,16 @@ namespace SwarmWar.Game
         private float stateSince;       // when the current screen was opened (Time.unscaledTime)
         private Rect cardRect;          // where the card was in the previous frame — the shadow goes under it
         private float fade = 1f;        // card opacity while it appears
+        private bool narrow;            // an upright screen: phone or tablet held upright
+
+        /// <summary>Fraction of the screen height the battle HUD takes at the top; the camera keeps the level below it.</summary>
+        public float HudShare { get; private set; } = 36f / DesignHeight;
+
+        /// <summary>Fraction of the screen height kept for messages at the bottom: on a narrow screen they wrap over the player's hives.</summary>
+        public float BottomShare => narrow && scale > 0 ? P(NarrowMessagesHeight) / Screen.height : 0;
+
+        /// <summary>Width of the screen in layout pixels.</summary>
+        private float DesignWidth => Screen.width / scale;
 
         public GameUi(GameView game)
         {
@@ -33,7 +49,8 @@ namespace SwarmWar.Game
         /// <summary>Called from OnGUI.</summary>
         public void Draw(Event guiEvent)
         {
-            float wantedScale = Screen.height / DesignHeight;
+            narrow = Screen.width < Screen.height * NarrowBelowAspect;
+            float wantedScale = Mathf.Min(Screen.height / DesignHeight, Screen.width / (narrow ? NarrowDesignWidth : WideDesignWidth));
             if (skin == null || !Mathf.Approximately(wantedScale, scale))
             {
                 skin?.Dispose();
@@ -79,7 +96,7 @@ namespace SwarmWar.Game
             GUILayout.FlexibleSpace();
             GUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
-            GUILayout.BeginVertical(skin.Card, GUILayout.Width(P(CardWidth(game.State))));
+            GUILayout.BeginVertical(skin.Card, GUILayout.Width(P(Mathf.Min(CardWidth(game.State), DesignWidth - 20))));
             switch (game.State)
             {
                 case UiState.Menu: DrawMenu(); break;
@@ -113,7 +130,7 @@ namespace SwarmWar.Game
         {
             SwarmSim simulation = game.Simulation;
             LevelData level = simulation.Level;
-            bool compact = Screen.width / scale < CompactBelowWidth;
+            bool compact = DesignWidth < CompactBelowWidth, tiny = DesignWidth < TinyBelowWidth;
             float top = P(5), height = P(28), gap = P(6), inset = P(11);
             float x = P(8);
 
@@ -137,11 +154,11 @@ namespace SwarmWar.Game
             float twoStarLimit = level.par * 1.5f;
             int reachableStars = time <= level.par ? 3 : time <= twoStarLimit ? 2 : 1;
             string seconds = Loc.T("hud.seconds");
-            string goalText = reachableStars == 3 ? "/ " + level.par + " " + seconds : reachableStars == 2 ? "/ " + Mathf.RoundToInt(twoStarLimit) + " " + seconds : seconds;
+            string goalText = tiny ? "" : reachableStars == 3 ? "/ " + level.par + " " + seconds : reachableStars == 2 ? "/ " + Mathf.RoundToInt(twoStarLimit) + " " + seconds : seconds;
             float star = P(11), starsWidth = star * 3 + P(2) * 2;
             float timeWidth = skin.PillNumber.CalcSize(new GUIContent("000")).x;
-            float goalWidth = skin.PillMuted.CalcSize(new GUIContent("/ 000 " + seconds)).x;
-            pill = Pill(x, top, inset + starsWidth + P(7) + timeWidth + P(4) + goalWidth + inset, height);
+            float goalWidth = tiny ? 0 : skin.PillMuted.CalcSize(new GUIContent("/ 000 " + seconds)).x + P(4);
+            pill = Pill(x, top, inset + starsWidth + P(7) + timeWidth + goalWidth + inset, height);
             DrawStars(new Rect(pill.x + inset, top, starsWidth, height), reachableStars, star, P(2), false, new Color(1, 1, 1, 0.22f));
             GUI.Label(new Rect(pill.x + inset + starsWidth + P(7), top, timeWidth, height), time.ToString(), skin.PillNumber);
             GUI.Label(new Rect(pill.x + inset + starsWidth + P(7) + timeWidth + P(4), top, goalWidth, height), goalText, skin.PillMuted);
@@ -155,6 +172,7 @@ namespace SwarmWar.Game
             float ownerWidth = dot + P(5) + countWidth;
             pill = Pill(x, top, inset + owners.Count * ownerWidth + (owners.Count - 1) * P(8) + inset, height);
             float ownerX = pill.x + inset;
+            float pillsRight = pill.xMax;
             foreach (int owner in owners)
             {
                 Paint(Centered(ownerX, top, dot, height), skin.Dot, Palette.OwnerFill[owner]);
@@ -162,10 +180,13 @@ namespace SwarmWar.Game
                 ownerX += ownerWidth + P(8);
             }
 
-            // Buttons on the right.
+            // Buttons on the right; when the pills leave no room for them, they go to a second row.
             float pauseWidth = P(compact ? 64 : 96), speedWidth = P(compact ? 70 : 136);
             float buttonTop = P(3), buttonHeight = P(31);
             float right = Screen.width - P(8);
+            if (pillsRight + gap + speedWidth + gap + pauseWidth > right) buttonTop += P(36);
+            float hudBottom = buttonTop + buttonHeight + P(2);
+            HudShare = hudBottom / Screen.height;
             if (GUI.Button(new Rect(right - pauseWidth, buttonTop, pauseWidth, buttonHeight), compact ? "P" : Loc.T("hud.pause"), skin.HudButton)) game.State = UiState.Pause;
             string speedText = compact ? "×" + game.GameSpeed + " (F)" : Loc.T("hud.speed", game.GameSpeed);
             if (GUI.Button(new Rect(right - pauseWidth - gap - speedWidth, buttonTop, speedWidth, buttonHeight), speedText, skin.HudButton)) game.ToggleSpeed();
@@ -176,15 +197,20 @@ namespace SwarmWar.Game
             {
                 string weatherText = Loc.T(weather.type == "rain" ? "hud.rain" : "hud.wind");
                 Vector2 size = skin.Alert.CalcSize(new GUIContent(weatherText));
-                GUI.Label(new Rect((Screen.width - size.x) / 2, P(42), size.x, size.y), weatherText, skin.Alert);
+                GUI.Label(new Rect((Screen.width - size.x) / 2, hudBottom + P(6), size.x, size.y), weatherText, skin.Alert);
             }
 
-            // Messages at the bottom: the newest is the lowest and the brightest.
+            // Messages at the bottom: the newest is the lowest and the brightest. A long one wraps to the screen width.
+            float bottom = Screen.height - P(16), maxWidth = Screen.width - P(16);
             for (int i = 0; i < game.Messages.Count; i++)
             {
-                Vector2 size = skin.Toast.CalcSize(new GUIContent(game.Messages[i]));
+                var content = new GUIContent(game.Messages[i]);
+                float width = Mathf.Min(skin.Toast.CalcSize(content).x, maxWidth);
+                float toastHeight = skin.Toast.CalcHeight(content, width);
+                bottom -= toastHeight;
                 GUI.color = new Color(1, 1, 1, 1 - 0.22f * i);
-                GUI.Label(new Rect((Screen.width - size.x) / 2, Screen.height - P(46) - i * (size.y + P(5)), size.x, size.y), game.Messages[i], skin.Toast);
+                GUI.Label(new Rect((Screen.width - width) / 2, bottom, width, toastHeight), content, skin.Toast);
+                bottom -= P(5);
             }
             GUI.color = Color.white;
         }
@@ -219,11 +245,12 @@ namespace SwarmWar.Game
             GUILayout.Label(Loc.T("game.tagline"), skin.Body);
             Space(14);
 
-            for (int rowStart = 0; rowStart < levels.Length; rowStart += LevelsPerMenuRow)
+            int perRow = narrow ? LevelsPerNarrowMenuRow : LevelsPerMenuRow;
+            for (int rowStart = 0; rowStart < levels.Length; rowStart += perRow)
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.FlexibleSpace();
-                int rowEnd = Mathf.Min(levels.Length, rowStart + LevelsPerMenuRow);
+                int rowEnd = Mathf.Min(levels.Length, rowStart + perRow);
                 for (int i = rowStart; i < rowEnd; i++) DrawLevelCard(i);
                 GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
@@ -232,9 +259,10 @@ namespace SwarmWar.Game
             Space(12);
             GUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
-            if (Button(Loc.T("menu.help"), skin.Secondary, 190, 44)) game.State = UiState.Help;
+            float buttonWidth = narrow ? 150 : 190;
+            if (Button(Loc.T("menu.help"), skin.Secondary, buttonWidth, 44)) game.State = UiState.Help;
             Space(10);
-            if (Button(Loc.T("menu.language"), skin.Secondary, 190, 44)) Loc.Toggle();
+            if (Button(Loc.T("menu.language"), skin.Secondary, buttonWidth, 44)) Loc.Toggle();
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             // Resetting progress is a dangerous action, so it is an unobtrusive text, not a button next to the main ones.

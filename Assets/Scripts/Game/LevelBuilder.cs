@@ -15,14 +15,16 @@ namespace SwarmWar.Game
 
         private readonly ViewKit kit;
         private readonly Balance balance;
+        private readonly CameraRig cameraRig;
         private readonly Transform camera;
         private Transform root;
 
-        public LevelBuilder(ViewKit kit, Balance balance, Transform camera)
+        public LevelBuilder(ViewKit kit, Balance balance, CameraRig cameraRig)
         {
             this.kit = kit;
             this.balance = balance;
-            this.camera = camera;
+            this.cameraRig = cameraRig;
+            camera = cameraRig.Transform;
         }
 
         /// <summary>Creates the level root with all the surroundings and adds the node views to <paramref name="nodeViews"/>.</summary>
@@ -360,6 +362,7 @@ namespace SwarmWar.Game
             GameObject model = kit.TryModel(modelName, view.Body, width);
             if (model == null) return false;
             view.TeamParts.AddRange(ViewKit.TeamParts(model));
+            FaceCamera(view);
             return true;
         }
 
@@ -380,7 +383,14 @@ namespace SwarmWar.Game
                 view.LevelModels[level] = model;
                 view.LevelHeights[level] = ViewKit.HeightOf(model, view.Body);
             }
+            FaceCamera(view);
             return true;
+        }
+
+        /// <summary>Turns a node's model so that its front (the entrance) looks at the camera.</summary>
+        private void FaceCamera(NodeView view)
+        {
+            view.Body.localRotation = Quaternion.Euler(0, cameraRig.FigureYaw, 0);
         }
 
         /// <summary>

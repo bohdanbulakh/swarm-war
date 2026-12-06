@@ -3,15 +3,42 @@ using UnityEngine;
 
 namespace SwarmWar.Game
 {
-    /// <summary>Isometric camera and sun. Knows how to convert a screen point into layout coordinates.</summary>
+    /// <summary>
+    /// Orthographic camera and sun. The view angle follows the window's shape (see <see cref="Views"/>).
+    /// Knows how to convert a screen point into layout coordinates.
+    /// </summary>
     internal class CameraRig
     {
-        // A 35.26° pitch and a 45° yaw give classic isometry (cube angles of 120° each).
-        // For an "almost top-down" view, as in Tower War, you can set, for example, pitch 55 and yaw 0.
-        private const float Pitch = 35.264f, Yaw = 45f;
+        private struct ViewAngle
+        {
+            public float MinAspect, Pitch, Yaw;
+            public float FigureYaw;     // turn of the hive and nest models: their front faces the camera at an angle on desktop, straight on otherwise
+        }
 
-        /// <summary>Fraction of the screen height taken by the HUD bar at the top.</summary>
-        public const float HudShareOfScreen = 36f / 600f;
+        // From wide to narrow; the first one whose MinAspect the window reaches is used. The angles were chosen so that
+        // each fits the levels largest in its range of aspect ratios. Yaw 90 turns the layout's long side up the screen:
+        // the player (always on the left of the layout) ends up at the bottom, the enemies at the top.
+        private static readonly ViewAngle[] Views =
+        {
+            new ViewAngle { MinAspect = 1.05f, Pitch = 35.264f, Yaw = 45f, FigureYaw = 0f },   // desktop: classic isometry, cube angles of 120°
+            new ViewAngle { MinAspect = 0.85f, Pitch = 45f, Yaw = 60f, FigureYaw = 60f },      // square window
+            new ViewAngle { MinAspect = 0.72f, Pitch = 50f, Yaw = 70f, FigureYaw = 70f },      // tablet held upright
+            new ViewAngle { MinAspect = 0f, Pitch = 60f, Yaw = 90f, FigureYaw = 90f },         // phone: the map stands upright, seen steeply from above
+        };
+
+        private const float SunPitch = 55f, SunYawFromView = -65f;   // the sun keeps the same angle to the view
+
+        /// <summary>Fraction of the screen height taken by the HUD at the top; GameUi sets it, as the HUD takes two rows on a narrow screen.</summary>
+        public float HudShare = 36f / 600f;
+
+        /// <summary>Fraction of the screen height kept free at the bottom for messages (on a narrow screen, where they wrap).</summary>
+        public float BottomShare;
+
+        /// <summary>Index of the view angle in use; changes when the window changes shape.</summary>
+        public int View { get; private set; } = -1;
+
+        /// <summary>Turn around the vertical for the hive and nest models in the current view (their front is -Z in the model files).</summary>
+        public float FigureYaw => Views[Mathf.Max(View, 0)].FigureYaw;
 
         // What must fit in the frame: points on the ground with the figure's radius and height (in world units).
         private struct FocusPoint
@@ -43,8 +70,8 @@ namespace SwarmWar.Game
             Camera.backgroundColor = Palette.Background;
             Camera.nearClipPlane = 0.1f;
             Camera.farClipPlane = 80f;
-            Fit();
             Sun = SetUpSun();
+            Fit();
         }
 
         /// <summary>
@@ -70,12 +97,22 @@ namespace SwarmWar.Game
             focus.Add(new FocusPoint { Position = Board.Ground(x, y), Radius = radius, Height = height });
         }
 
-        /// <summary>Places the camera so that everything needed fits below the HUD bar at any aspect ratio.</summary>
-        public void Fit()
+        /// <summary>
+        /// Picks the view angle for the window's shape and places the camera so that everything needed fits below the HUD.
+        /// Returns true when the view angle has changed.
+        /// </summary>
+        public bool Fit()
         {
-            Quaternion rotation = Quaternion.Euler(Pitch, Yaw, 0);
+            int view = 0;
+            while (Camera.aspect < Views[view].MinAspect) view++;
+            bool changed = view != View;
+            View = view;
+            ViewAngle angle = Views[view];
+            if (changed && Sun != null) Sun.transform.rotation = Quaternion.Euler(SunPitch, angle.Yaw + SunYawFromView, 0);
+
+            Quaternion rotation = Quaternion.Euler(angle.Pitch, angle.Yaw, 0);
             Vector3 right = rotation * Vector3.right, up = rotation * Vector3.up, forward = rotation * Vector3.forward;
-            float groundTilt = Mathf.Sin(Pitch * Mathf.Deg2Rad);    // how many times a circle on the ground is flattened on screen
+            float groundTilt = Mathf.Sin(angle.Pitch * Mathf.Deg2Rad);    // how many times a circle on the ground is flattened on screen
 
             if (focus.Count == 0)
             {
@@ -95,12 +132,13 @@ namespace SwarmWar.Game
                 maxY = Mathf.Max(maxY, screenY + point.Radius * groundTilt + point.Height * up.y);
             }
 
-            float usableShare = 1 - HudShareOfScreen;
+            float usableShare = 1 - HudShare - BottomShare;
             float size = Mathf.Max((maxY - minY) / 2 / usableShare, (maxX - minX) / 2 / Camera.aspect);
-            Vector3 center = right * (minX + maxX) / 2 + up * ((minY + maxY) / 2 + size * HudShareOfScreen);
+            Vector3 center = right * (minX + maxX) / 2 + up * ((minY + maxY) / 2 + size * (HudShare - BottomShare));
 
             Camera.orthographicSize = size;
             Camera.transform.SetPositionAndRotation(center - forward * 30f, rotation);
+            return changed;
         }
 
         /// <summary>The layout point under the cursor, looking at the horizontal plane at height <paramref name="height"/>.</summary>
@@ -123,7 +161,6 @@ namespace SwarmWar.Game
             sun.intensity = 1.05f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.55f;
-            sun.transform.rotation = Quaternion.Euler(55, -20, 0);
             return sun;
         }
     }

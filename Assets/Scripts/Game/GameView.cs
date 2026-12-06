@@ -36,7 +36,7 @@ namespace SwarmWar.Game
             LoadData();
             var kit = new ViewKit();
             cameraRig = new CameraRig();
-            levelView = new LevelView(kit, new LevelBuilder(kit, balance, cameraRig.Transform), transform);
+            levelView = new LevelView(kit, new LevelBuilder(kit, balance, cameraRig), transform);
             weatherView = new WeatherView(kit, cameraRig, transform);
             input = new PlayerInput(this, cameraRig) { UpgradeButtonAt = levelView.UpgradeButtonAt };
             ui = new GameUi(this);
@@ -94,7 +94,11 @@ namespace SwarmWar.Game
         // ---------- loop ----------
         private void Update()
         {
-            cameraRig.Fit();
+            cameraRig.HudShare = ui.HudShare;
+            cameraRig.BottomShare = ui.BottomShare;
+            // The window changed shape (a phone turned, a window resized) and the camera turned with it: the level is
+            // rebuilt for the new angle, as trees, hive entrances and labels are placed to suit the camera
+            if (cameraRig.Fit() && Simulation != null) levelView.Load(Levels[LevelIndex], LevelIndex, Simulation);
             Messages.Tick(Time.deltaTime);
             if (Simulation == null) return;
 

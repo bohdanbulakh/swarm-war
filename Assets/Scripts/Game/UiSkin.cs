@@ -55,6 +55,7 @@ namespace SwarmWar.Game
             Toast = Surface(Rounded(16, Palette.UiPill, Color.clear, 0, Palette.UiPillOutline, 1), 17);
             Toast.padding = new RectOffset(S(18), S(18), S(6), S(7));
             SetText(Toast, regular, 15, Palette.UiText, TextAnchor.MiddleCenter);
+            Toast.wordWrap = true;      // long hints wrap on a narrow screen
             Alert = Surface(Rounded(15, Palette.UiHoney, Color.clear, 0, Palette.UiHoneyOutline, 2), 16);
             Alert.padding = new RectOffset(S(18), S(18), S(5), S(6));
             SetText(Alert, heavy, 14, Palette.UiInk, TextAnchor.MiddleCenter);
