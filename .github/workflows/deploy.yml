@@ -55,6 +55,11 @@ jobs:
           key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-WebGL-
 
+      # GameCI's default editor image tag (…-webgl-3) does not exist for new Unity versions; image version 4 does
+      - name: Pick the editor image
+        id: unity
+        run: echo "image=unityci/editor:ubuntu-$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)-webgl-4" >> "$GITHUB_OUTPUT"
+
       - name: Build WebGL
         uses: game-ci/unity-builder@v4
         env:
@@ -64,6 +69,7 @@ jobs:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           targetPlatform: WebGL
+          customImage: ${{ steps.unity.outputs.image }}
           buildMethod: SwarmWar.EditorTools.WebGLBuild.Build
           buildsPath: build
           buildName: WebGL
