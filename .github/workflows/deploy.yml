@@ -58,7 +58,9 @@ jobs:
       # GameCI's default editor image tag (…-webgl-3) does not exist for new Unity versions; image version 4 does
       - name: Pick the editor image
         id: unity
-        run: echo "image=unityci/editor:ubuntu-$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)-webgl-4" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
+          echo "image=unityci/editor:ubuntu-$version-webgl-4" >> "$GITHUB_OUTPUT"
 
       - name: Build WebGL
         uses: game-ci/unity-builder@v4
