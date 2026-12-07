@@ -16,14 +16,14 @@ namespace SwarmWar.Game
         }
 
         // From wide to narrow; the first one whose MinAspect the window reaches is used. The angles were chosen so that
-        // each fits the levels largest in its range of aspect ratios. Yaw 90 turns the layout's long side up the screen:
+        // each fits the levels well in its range of aspect ratios. Yaw 90 turns the layout's long side up the screen:
         // the player (always on the left of the layout) ends up at the bottom, the enemies at the top.
         private static readonly ViewAngle[] Views =
         {
             new ViewAngle { MinAspect = 1.05f, Pitch = 35.264f, Yaw = 45f, FigureYaw = 0f },   // desktop: classic isometry, cube angles of 120°
             new ViewAngle { MinAspect = 0.85f, Pitch = 45f, Yaw = 60f, FigureYaw = 60f },      // square window
             new ViewAngle { MinAspect = 0.72f, Pitch = 50f, Yaw = 70f, FigureYaw = 70f },      // tablet held upright
-            new ViewAngle { MinAspect = 0f, Pitch = 60f, Yaw = 90f, FigureYaw = 90f },         // phone: the map stands upright, seen steeply from above
+            new ViewAngle { MinAspect = 0f, Pitch = 48f, Yaw = 90f, FigureYaw = 90f },         // phone: the map stands upright, hive fronts in view
         };
 
         private const float SunPitch = 55f, SunYawFromView = -65f;   // the sun keeps the same angle to the view
