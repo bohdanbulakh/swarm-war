@@ -1,0 +1,133 @@
+{
+  "name": "Кам'яний перевал",
+  "nameEn": "Stone Pass",
+  "season": "autumn",
+  "par": 0,
+  "stock": 0,
+  "nodes": [
+    {
+      "kind": "hive",
+      "x": 110,
+      "y": 200,
+      "owner": 1,
+      "count": 12,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 110,
+      "y": 420,
+      "owner": 0,
+      "count": 5,
+      "level": 1
+    },
+    {
+      "kind": "flower",
+      "x": 220,
+      "y": 310,
+      "gain": 1
+    },
+    {
+      "kind": "hive",
+      "x": 320,
+      "y": 110,
+      "owner": 0,
+      "count": 8,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 320,
+      "y": 500,
+      "owner": 0,
+      "count": 8,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 380,
+      "y": 310,
+      "owner": 0,
+      "count": 12,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 850,
+      "y": 200,
+      "owner": 2,
+      "count": 12,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 850,
+      "y": 420,
+      "owner": 0,
+      "count": 5,
+      "level": 1
+    },
+    {
+      "kind": "flower",
+      "x": 740,
+      "y": 310,
+      "gain": 1
+    },
+    {
+      "kind": "hive",
+      "x": 640,
+      "y": 110,
+      "owner": 0,
+      "count": 8,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 640,
+      "y": 500,
+      "owner": 0,
+      "count": 8,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 580,
+      "y": 310,
+      "owner": 0,
+      "count": 12,
+      "level": 1
+    },
+    {
+      "kind": "guard",
+      "x": 480,
+      "y": 310,
+      "owner": 0,
+      "count": 25,
+      "level": 1
+    }
+  ],
+  "rocks": [
+    {
+      "x1": 480,
+      "y1": 40,
+      "x2": 480,
+      "y2": 220
+    },
+    {
+      "x1": 480,
+      "y1": 400,
+      "x2": 480,
+      "y2": 580
+    }
+  ],
+  "webs": [],
+  "weather": [
+    {
+      "start": 70,
+      "duration": 12,
+      "type": "rain",
+      "windX": 0,
+      "windY": 0
+    }
+  ]
+}

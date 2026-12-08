@@ -1,0 +1,310 @@
+[
+  {
+    "name": "capture a neutral hive",
+    "level": {
+      "nodes": [
+        {
+          "kind": "hive",
+          "x": 100,
+          "y": 300,
+          "owner": 1,
+          "count": 20,
+          "level": 1
+        },
+        {
+          "kind": "hive",
+          "x": 300,
+          "y": 300,
+          "owner": 0,
+          "count": 5,
+          "level": 1
+        },
+        {
+          "kind": "hive",
+          "x": 900,
+          "y": 560,
+          "owner": 2,
+          "count": 5,
+          "level": 1
+        }
+      ]
+    },
+    "duration": 10,
+    "steps": [
+      {
+        "at": 0,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 1
+      }
+    ],
+    "expect": {
+      "results": [
+        "ok"
+      ],
+      "nodes": [
+        {
+          "owner": 1,
+          "count": 2,
+          "level": 1
+        },
+        {
+          "owner": 1,
+          "count": 24,
+          "level": 1
+        },
+        {
+          "owner": 2,
+          "count": 13,
+          "level": 1
+        }
+      ],
+      "honey1": 0
+    }
+  },
+  {
+    "name": "gather honey, upgrade, routes limited by level",
+    "level": {
+      "stock": 0,
+      "nodes": [
+        {
+          "kind": "hive",
+          "x": 100,
+          "y": 300,
+          "owner": 1,
+          "count": 30,
+          "level": 1
+        },
+        {
+          "kind": "flower",
+          "x": 200,
+          "y": 300,
+          "gain": 3
+        },
+        {
+          "kind": "hive",
+          "x": 100,
+          "y": 450,
+          "owner": 0,
+          "count": 50,
+          "level": 1
+        },
+        {
+          "kind": "hive",
+          "x": 900,
+          "y": 560,
+          "owner": 2,
+          "count": 5,
+          "level": 1
+        }
+      ]
+    },
+    "duration": 30,
+    "steps": [
+      {
+        "at": 0,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "at": 0,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "at": 0,
+        "do": "upgrade",
+        "owner": 1,
+        "node": 0
+      },
+      {
+        "at": 25,
+        "do": "upgrade",
+        "owner": 1,
+        "node": 0
+      },
+      {
+        "at": 25,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "at": 26,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 1
+      }
+    ],
+    "expect": {
+      "results": [
+        "ok",
+        "maxRoutesReached",
+        "notEnoughHoney",
+        "ok",
+        "ok",
+        "removed"
+      ],
+      "nodes": [
+        {
+          "owner": 1,
+          "count": 35,
+          "level": 2
+        },
+        {
+          "owner": -1,
+          "count": 0,
+          "level": 1
+        },
+        {
+          "owner": 0,
+          "count": 39,
+          "level": 1
+        },
+        {
+          "owner": 2,
+          "count": 29,
+          "level": 1
+        }
+      ],
+      "honey1": 48
+    }
+  },
+  {
+    "name": "rocks and nodes block routes",
+    "level": {
+      "nodes": [
+        {
+          "kind": "hive",
+          "x": 100,
+          "y": 300,
+          "owner": 1,
+          "count": 10,
+          "level": 1
+        },
+        {
+          "kind": "hive",
+          "x": 300,
+          "y": 300,
+          "owner": 0,
+          "count": 5,
+          "level": 1
+        },
+        {
+          "kind": "hive",
+          "x": 500,
+          "y": 300,
+          "owner": 0,
+          "count": 5,
+          "level": 1
+        },
+        {
+          "kind": "hive",
+          "x": 100,
+          "y": 500,
+          "owner": 0,
+          "count": 5,
+          "level": 1
+        },
+        {
+          "kind": "hive",
+          "x": 900,
+          "y": 560,
+          "owner": 2,
+          "count": 5,
+          "level": 1
+        }
+      ],
+      "rocks": [
+        {
+          "x1": 50,
+          "y1": 400,
+          "x2": 150,
+          "y2": 400
+        }
+      ]
+    },
+    "duration": 1,
+    "steps": [
+      {
+        "at": 0,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "at": 0,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 3
+      },
+      {
+        "at": 0,
+        "do": "route",
+        "owner": 2,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "at": 0,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "at": 0.5,
+        "do": "route",
+        "owner": 1,
+        "from": 0,
+        "to": 1
+      }
+    ],
+    "expect": {
+      "results": [
+        "blocked",
+        "blocked",
+        "invalid",
+        "ok",
+        "removed"
+      ],
+      "nodes": [
+        {
+          "owner": 1,
+          "count": 8.8,
+          "level": 1
+        },
+        {
+          "owner": 0,
+          "count": 5,
+          "level": 1
+        },
+        {
+          "owner": 0,
+          "count": 5,
+          "level": 1
+        },
+        {
+          "owner": 0,
+          "count": 5,
+          "level": 1
+        },
+        {
+          "owner": 2,
+          "count": 5.8,
+          "level": 1
+        }
+      ],
+      "honey1": 0
+    }
+  }
+]

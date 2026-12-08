@@ -1,0 +1,126 @@
+{
+  "name": "Квітуча галявина",
+  "nameEn": "Blooming Glade",
+  "season": "summer",
+  "par": 0,
+  "stock": 0,
+  "nodes": [
+    {
+      "kind": "hive",
+      "x": 110,
+      "y": 300,
+      "owner": 1,
+      "count": 15,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 240,
+      "y": 140,
+      "owner": 0,
+      "count": 6,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 240,
+      "y": 460,
+      "owner": 0,
+      "count": 6,
+      "level": 1
+    },
+    {
+      "kind": "flower",
+      "x": 250,
+      "y": 300,
+      "gain": 1
+    },
+    {
+      "kind": "hive",
+      "x": 390,
+      "y": 220,
+      "owner": 0,
+      "count": 10,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 390,
+      "y": 380,
+      "owner": 0,
+      "count": 10,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 850,
+      "y": 300,
+      "owner": 2,
+      "count": 15,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 720,
+      "y": 140,
+      "owner": 0,
+      "count": 6,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 720,
+      "y": 460,
+      "owner": 0,
+      "count": 6,
+      "level": 1
+    },
+    {
+      "kind": "flower",
+      "x": 710,
+      "y": 300,
+      "gain": 1
+    },
+    {
+      "kind": "hive",
+      "x": 570,
+      "y": 220,
+      "owner": 0,
+      "count": 10,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 570,
+      "y": 380,
+      "owner": 0,
+      "count": 10,
+      "level": 1
+    },
+    {
+      "kind": "hive",
+      "x": 480,
+      "y": 80,
+      "owner": 0,
+      "count": 18,
+      "level": 2
+    },
+    {
+      "kind": "hive",
+      "x": 480,
+      "y": 520,
+      "owner": 0,
+      "count": 18,
+      "level": 2
+    },
+    {
+      "kind": "flower",
+      "x": 480,
+      "y": 300,
+      "gain": 2
+    }
+  ],
+  "rocks": [],
+  "webs": [],
+  "weather": []
+}
