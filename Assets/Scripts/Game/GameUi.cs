@@ -28,6 +28,7 @@ namespace SwarmWar.Game
         private float scale = -1f;
         private UiState shownState;
         private float stateSince;       // when the current screen was opened (Time.unscaledTime)
+        private float surrenderAskedAt = -10f;  // online: the first press of "Surrender" asks, the second one within a few seconds surrenders
         private Rect cardRect;          // where the card was in the previous frame — the shadow goes under it
         private float fade = 1f;        // card opacity while it appears
         private bool narrow;            // an upright screen: phone or tablet held upright
@@ -65,6 +66,7 @@ namespace SwarmWar.Game
             }
 
             fade = 1f;
+            if (game.State == UiState.Online) return;   // the site's room is shown over the empty meadow
             if (game.State == UiState.Play)
             {
                 DrawHud();
@@ -135,7 +137,9 @@ namespace SwarmWar.Game
             float x = P(8);
 
             // Level.
-            string levelText = compact ? (game.LevelIndex + 1).ToString() : (game.LevelIndex + 1) + " · " + LevelName(level);
+            string levelText = game.IsOnline
+                ? (compact ? Loc.T("hud.online") : Loc.T("hud.online") + " · " + LevelName(level))
+                : compact ? (game.LevelIndex + 1).ToString() : (game.LevelIndex + 1) + " · " + LevelName(level);
             float levelWidth = skin.PillTitle.CalcSize(new GUIContent(levelText)).x;
             Rect pill = Pill(x, top, levelWidth + inset * 2, height);
             GUI.Label(new Rect(pill.x + inset, top, levelWidth, height), levelText, skin.PillTitle);
@@ -149,24 +153,35 @@ namespace SwarmWar.Game
             GUI.Label(new Rect(pill.x + inset + icon + P(6), top, honeyWidth, height), Mathf.FloorToInt(simulation.Honey[SwarmSim.Player]).ToString(), skin.PillNumber);
             x = pill.xMax + gap;
 
-            // Time and the stars the player can still earn.
+            // Time and the stars the player can still earn; online, just the time of the battle.
             int time = Mathf.FloorToInt(simulation.Time);
-            float twoStarLimit = level.par * 1.5f;
-            int reachableStars = time <= level.par ? 3 : time <= twoStarLimit ? 2 : 1;
-            string seconds = Loc.T("hud.seconds");
-            string goalText = tiny ? "" : reachableStars == 3 ? "/ " + level.par + " " + seconds : reachableStars == 2 ? "/ " + Mathf.RoundToInt(twoStarLimit) + " " + seconds : seconds;
-            float star = P(11), starsWidth = star * 3 + P(2) * 2;
-            float timeWidth = skin.PillNumber.CalcSize(new GUIContent("000")).x;
-            float goalWidth = tiny ? 0 : skin.PillMuted.CalcSize(new GUIContent("/ 000 " + seconds)).x + P(4);
-            pill = Pill(x, top, inset + starsWidth + P(7) + timeWidth + goalWidth + inset, height);
-            DrawStars(new Rect(pill.x + inset, top, starsWidth, height), reachableStars, star, P(2), false, new Color(1, 1, 1, 0.22f));
-            GUI.Label(new Rect(pill.x + inset + starsWidth + P(7), top, timeWidth, height), time.ToString(), skin.PillNumber);
-            GUI.Label(new Rect(pill.x + inset + starsWidth + P(7) + timeWidth + P(4), top, goalWidth, height), goalText, skin.PillMuted);
+            if (game.IsOnline)
+            {
+                string clock = (time / 60) + ":" + (time % 60).ToString("00");
+                float clockWidth = skin.PillNumber.CalcSize(new GUIContent("00:00")).x;
+                pill = Pill(x, top, inset + clockWidth + inset, height);
+                GUI.Label(new Rect(pill.x + inset, top, clockWidth, height), clock, skin.PillNumber);
+            }
+            else
+            {
+                float twoStarLimit = level.par * 1.5f;
+                int reachableStars = time <= level.par ? 3 : time <= twoStarLimit ? 2 : 1;
+                string seconds = Loc.T("hud.seconds");
+                string goalText = tiny ? "" : reachableStars == 3 ? "/ " + level.par + " " + seconds : reachableStars == 2 ? "/ " + Mathf.RoundToInt(twoStarLimit) + " " + seconds : seconds;
+                float star = P(11), starsWidth = star * 3 + P(2) * 2;
+                float timeWidth = skin.PillNumber.CalcSize(new GUIContent("000")).x;
+                float goalWidth = tiny ? 0 : skin.PillMuted.CalcSize(new GUIContent("/ 000 " + seconds)).x + P(4);
+                pill = Pill(x, top, inset + starsWidth + P(7) + timeWidth + goalWidth + inset, height);
+                DrawStars(new Rect(pill.x + inset, top, starsWidth, height), reachableStars, star, P(2), false, new Color(1, 1, 1, 0.22f));
+                GUI.Label(new Rect(pill.x + inset + starsWidth + P(7), top, timeWidth, height), time.ToString(), skin.PillNumber);
+                GUI.Label(new Rect(pill.x + inset + starsWidth + P(7) + timeWidth + P(4), top, goalWidth, height), goalText, skin.PillMuted);
+            }
             x = pill.xMax + gap;
 
             // How many nodes each side holds: a colored dot and a number.
             var owners = new List<int> { SwarmSim.Player };
             foreach (var ai in level.ai) owners.Add(ai.owner);
+            if (game.IsOnline) owners.Add(SwarmSim.Player + 1);
             float dot = P(12);
             float countWidth = skin.PillNumber.CalcSize(new GUIContent("00")).x;
             float ownerWidth = dot + P(5) + countWidth;
@@ -182,14 +197,35 @@ namespace SwarmWar.Game
 
             // Buttons on the right; when the pills leave no room for them, they go to a second row.
             float pauseWidth = P(compact ? 64 : 96), speedWidth = P(compact ? 70 : 136);
+            if (game.IsOnline)
+            {
+                // One button online: there is no pause or speed-up in a battle between two people.
+                pauseWidth = P(compact ? 112 : 150);
+                speedWidth = -gap;
+            }
             float buttonTop = P(3), buttonHeight = P(31);
             float right = Screen.width - P(8);
             if (pillsRight + gap + speedWidth + gap + pauseWidth > right) buttonTop += P(36);
             float hudBottom = buttonTop + buttonHeight + P(2);
             HudShare = hudBottom / Screen.height;
-            if (GUI.Button(new Rect(right - pauseWidth, buttonTop, pauseWidth, buttonHeight), compact ? "P" : Loc.T("hud.pause"), skin.HudButton)) game.State = UiState.Pause;
-            string speedText = compact ? "×" + game.GameSpeed + " (F)" : Loc.T("hud.speed", game.GameSpeed);
-            if (GUI.Button(new Rect(right - pauseWidth - gap - speedWidth, buttonTop, speedWidth, buttonHeight), speedText, skin.HudButton)) game.ToggleSpeed();
+            if (game.IsOnline)
+            {
+                if (game.CanAct)
+                {
+                    bool asking = Time.unscaledTime - surrenderAskedAt < 3f;
+                    if (GUI.Button(new Rect(right - pauseWidth, buttonTop, pauseWidth, buttonHeight), Loc.T(asking ? "hud.surrenderSure" : "hud.surrender"), skin.HudButton))
+                    {
+                        if (asking) game.Surrender();
+                        surrenderAskedAt = asking ? -10f : Time.unscaledTime;
+                    }
+                }
+            }
+            else
+            {
+                if (GUI.Button(new Rect(right - pauseWidth, buttonTop, pauseWidth, buttonHeight), compact ? "P" : Loc.T("hud.pause"), skin.HudButton)) game.State = UiState.Pause;
+                string speedText = compact ? "×" + game.GameSpeed + " (F)" : Loc.T("hud.speed", game.GameSpeed);
+                if (GUI.Button(new Rect(right - pauseWidth - gap - speedWidth, buttonTop, speedWidth, buttonHeight), speedText, skin.HudButton)) game.ToggleSpeed();
+            }
 
             // Weather — a prominent pill under the HUD, centered.
             WeatherData weather = simulation.CurrentWeather();
@@ -267,6 +303,7 @@ namespace SwarmWar.Game
             GUILayout.EndHorizontal();
             // Resetting progress is a dangerous action, so it is an unobtrusive text, not a button next to the main ones.
             if (CenterButton(Loc.T("menu.reset"), skin.Ghost, 190, 30)) Progress.Reset(levels.Length);
+            if (WebBridge.IsEmbedded && CenterButton(Loc.T("menu.toSite"), skin.Ghost, 190, 30)) game.ExitToSite();
         }
 
         /// <summary>Three honeycomb cells above the game title.</summary>

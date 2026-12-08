@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace SwarmWar.Game
 {
-    internal enum UiState { Menu, Help, Brief, Play, Pause, Result }
+    // Online: an online game with no battle on yet; the site shows the room over it
+    internal enum UiState { Menu, Help, Brief, Play, Pause, Result, Online }
 
     /// <summary>
     /// The main game component: holds the state (which screen, which level, the simulation) and ties the parts together every frame —
@@ -27,6 +28,12 @@ namespace SwarmWar.Game
         internal LevelData[] Levels { get; private set; }
         internal SwarmSim Simulation { get; private set; }
         internal int LevelIndex { get; private set; }
+        /// <summary>An online battle against another player (the site passes the server's state in); see <see cref="WebBridge"/>.</summary>
+        internal bool IsOnline { get; private set; }
+        internal string OnlineMapId { get; private set; }
+        /// <summary>The player can act now: in a battle that is running (an online one waits for the countdown and stops at the result).</summary>
+        internal bool CanAct => State == UiState.Play && (!IsOnline || isBattleRunning);
+        private bool isBattleRunning;
         internal int BriefLevelIndex { get; private set; }
         internal int GameSpeed { get; private set; } = 1;
         internal readonly MessageLog Messages = new MessageLog();
@@ -40,6 +47,17 @@ namespace SwarmWar.Game
             weatherView = new WeatherView(kit, cameraRig, transform);
             input = new PlayerInput(this, cameraRig) { UpgradeButtonAt = levelView.UpgradeButtonAt };
             ui = new GameUi(this);
+
+            if (WebBridge.Language == "uk") Loc.Use(Language.Ukrainian);
+            else if (WebBridge.Language == "en") Loc.Use(Language.English);
+            IsOnline = WebBridge.IsOnline;
+            if (IsOnline) State = UiState.Online;
+        }
+
+        private void Start()
+        {
+            // The site waits for this before it lets the player press "Start" in a room
+            WebBridge.Post("loaded");
         }
 
         private void LoadData()
@@ -68,19 +86,110 @@ namespace SwarmWar.Game
             announcedWeather = null;
 
             LevelData level = Levels[index];
-            Simulation = new SwarmSim(level, balance, Environment.TickCount);
+            Show(new SwarmSim(level, balance, Environment.TickCount));
+            Messages.Show(Loc.Pick(level.hint, level.hintEn), 12);
+        }
+
+        private void Show(SwarmSim simulation)
+        {
+            Simulation = simulation;
             Simulation.EventHappened += OnSimEvent;
             Simulation.BeeKilled += levelView.ShowDeathPuff;
             Simulation.NodeHit += levelView.ShowHit;
-            cameraRig.Focus(level);
-            levelView.Load(level, index, Simulation);
-
-            Messages.Show(Loc.Pick(level.hint, level.hintEn), 12);
+            cameraRig.Focus(simulation.Level);
+            levelView.Load(simulation.Level, LevelIndex, Simulation);
             State = UiState.Play;
+        }
+
+        // ---------- the player's actions: applied here at once and, online, sent to the server, which has the last word ----------
+        internal ActionResult ToggleRoute(int source, int target)
+        {
+            ActionResult result = Simulation.ToggleRoute(source, target);
+            if (IsOnline && (result == ActionResult.Ok || result == ActionResult.Removed)) WebBridge.PostAction("route", source, target);
+            return result;
+        }
+
+        internal void RemoveRoute(int source, int target)
+        {
+            Simulation.Nodes[source].Links.RemoveAll(link => link.Target == target);
+            if (IsOnline) WebBridge.PostAction("route", source, target);
+        }
+
+        internal void ClearRoutes(int source)
+        {
+            Simulation.Nodes[source].Links.Clear();
+            if (IsOnline) WebBridge.PostAction("clear", source);
+        }
+
+        internal ActionResult Upgrade(int hive)
+        {
+            ActionResult result = Simulation.Upgrade(hive);
+            if (IsOnline && result == ActionResult.Ok) WebBridge.PostAction("upgrade", hive);
+            return result;
+        }
+
+        internal void Surrender()
+        {
+            if (CanAct && IsOnline) WebBridge.Post("surrender");
+        }
+
+        /// <summary>Back to the site's home page (the game is embedded in it).</summary>
+        internal void ExitToSite()
+        {
+            WebBridge.Post("exit");
+        }
+
+        // ---------- online battle ----------
+        /// <summary>Called by the page (SendMessage from Assets/WebGLTemplates/SwarmWar/index.html) with a BridgeMessage in JSON.</summary>
+        public void OnBridgeMessage(string json)
+        {
+            if (!IsOnline) return;
+            BridgeMessage message = JsonUtility.FromJson<BridgeMessage>(json);
+            switch (message.type)
+            {
+                case "prepare":
+                    // The countdown has begun: the map is shown, but nothing moves yet.
+                    PrepareOnline(message);
+                    break;
+                case "start":
+                    if (Simulation == null || OnlineMapId != message.map.id) PrepareOnline(message);
+                    Simulation.Apply(message.snapshot);
+                    isBattleRunning = true;
+                    break;
+                case "snapshot":
+                    if (isBattleRunning) Simulation.Apply(message.snapshot);
+                    break;
+                case "end":
+                    if (Simulation == null) break;
+                    if (message.snapshot != null) Simulation.Apply(message.snapshot);
+                    Simulation.Finish(message.winner == message.you);
+                    isBattleRunning = false;
+                    input.CancelDrag();
+                    break;
+                case "reset":
+                    isBattleRunning = false;
+                    Simulation = null;
+                    levelView.Clear();
+                    State = UiState.Online;
+                    break;
+            }
+        }
+
+        private void PrepareOnline(BridgeMessage message)
+        {
+            isBattleRunning = false;
+            input.CancelDrag();
+            Messages.Clear();
+            announcedWeather = null;
+            OnlineMapId = message.map.id;
+            // Decorations are scattered by the level index; each map gets its own
+            LevelIndex = 100 + (message.map.id ?? "").Length;
+            Show(SwarmSim.Remote(message.map.level, balance, message.you));
         }
 
         internal void ToggleSpeed()
         {
+            if (IsOnline) return;
             GameSpeed = GameSpeed == 1 ? 2 : 1;
         }
 
@@ -98,19 +207,20 @@ namespace SwarmWar.Game
             cameraRig.BottomShare = ui.BottomShare;
             // The window changed shape (a phone turned, a window resized) and the camera turned with it: the level is
             // rebuilt for the new angle, as trees, hive entrances and labels are placed to suit the camera
-            if (cameraRig.Fit() && Simulation != null) levelView.Load(Levels[LevelIndex], LevelIndex, Simulation);
+            if (cameraRig.Fit() && Simulation != null) levelView.Load(Simulation.Level, LevelIndex, Simulation);
             Messages.Tick(Time.deltaTime);
             if (Simulation == null) return;
 
-            if (State == UiState.Play)
+            if (State == UiState.Play && (!IsOnline || isBattleRunning))
             {
                 float deltaTime = Mathf.Min(Time.deltaTime, MaxFrameTime);
                 for (int step = 0; step < GameSpeed; step++) Simulation.Update(deltaTime);
                 AnnounceWeatherChange();
-                if (Simulation.IsOver) FinishLevel();
+                // Online, the server ends the battle and the site shows the result
+                if (Simulation.IsOver && !IsOnline) FinishLevel();
             }
             weatherView.Sync(Simulation);
-            levelView.Sync(Simulation, input, State == UiState.Play, weatherView.RainAmount);
+            levelView.Sync(Simulation, input, CanAct, weatherView.RainAmount);
         }
 
         private void AnnounceWeatherChange()
@@ -130,7 +240,7 @@ namespace SwarmWar.Game
             Event guiEvent = Event.current;
             // Take the mouse position and the state before drawing: the interface changes the GUI scale and may switch screens.
             Vector2 screenMouse = guiEvent.mousePosition;
-            bool wasPlaying = State == UiState.Play;
+            bool wasPlaying = CanAct;
 
             ui.Draw(guiEvent);
             if (wasPlaying) input.Handle(guiEvent, screenMouse);

@@ -22,6 +22,12 @@ namespace SwarmWar.Game
             Language = (Language)PlayerPrefs.GetInt(PrefsKey, (int)fallback);
         }
 
+        /// <summary>Takes the site's language (the game embedded in the site follows it).</summary>
+        public static void Use(Language language)
+        {
+            Language = language;
+        }
+
         public static void Toggle()
         {
             Language = Language == Language.Ukrainian ? Language.English : Language.Ukrainian;
@@ -101,6 +107,10 @@ namespace SwarmWar.Game
             { "hud.pause", new[] { "Пауза (P)", "Pause (P)" } },
             { "hud.speed", new[] { "Швидкість ×{0} (F)", "Speed ×{0} (F)" } },
             { "hud.seconds", new[] { "с", "s" } },
+            { "hud.surrender", new[] { "Здатися", "Surrender" } },
+            { "hud.surrenderSure", new[] { "Точно здатися?", "Really surrender?" } },
+            { "hud.online", new[] { "Онлайн", "Online" } },
+            { "menu.toSite", new[] { "На головну", "Home" } },
             { "hud.rain", new[] { "ДОЩ · ніхто не вилітає з вуликів", "RAIN · no one leaves the hives" } },
             { "hud.wind", new[] { "ВІТЕР · проти нього бджоли летять повільніше", "WIND · bees fly slower against it" } },
 

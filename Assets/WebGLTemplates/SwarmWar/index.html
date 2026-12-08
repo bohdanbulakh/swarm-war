@@ -58,8 +58,18 @@
     </div>
     <script src="Build/{{{ LOADER_FILENAME }}}"></script>
     <script>
-      // The game picks Ukrainian on a Ukrainian system and English otherwise (Loc.cs); the loader does the same
-      var uk = /^uk\b/i.test(navigator.language || "");
+      // Inside the site (web/app.js) the game runs in a frame: it reports its loading to the site, and the site passes
+      // in the online battle. The game's own messages go out through Assets/Plugins/WebGL/SwarmBridge.jslib.
+      var params = new URLSearchParams(location.search);
+      var embedded = window.parent !== window && params.get("embed") === "1";
+      function tellSite(message) {
+        message.source = "swarm-game";
+        if (embedded) window.parent.postMessage(message, location.origin);
+      }
+
+      // The game picks Ukrainian on a Ukrainian system and English otherwise (Loc.cs); the loader does the same.
+      // The site passes its own choice in the address.
+      var uk = params.has("lang") ? params.get("lang") === "uk" : /^uk\b/i.test(navigator.language || "");
       var text = uk
         ? { title: "Війна роїв", loading: "Завантаження", failed: "Не вдалося запустити гру. Оновіть сторінку або відкрийте її в іншому браузері." }
         : { title: "Swarm War", loading: "Loading", failed: "The game could not start. Reload the page or open it in another browser." };
@@ -75,6 +85,7 @@
         fill.style.width = percent + "%";
         bar.setAttribute("aria-valuenow", percent);
         statusText.textContent = text.loading + "… " + percent + "%";
+        tellSite({ type: "progress", value: value });
       }
       progress(0);
 
@@ -102,7 +113,11 @@
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         // Unity warnings and errors stay in the console instead of banners over the game
         showBanner: function (message, type) { if (type === "error") console.error(message); else console.warn(message); },
-      }, progress).then(function () {
+      }, progress).then(function (unity) {
+        window.addEventListener("message", function (event) {
+          if (event.origin !== location.origin || event.source !== window.parent || !event.data || event.data.target !== "swarm-game") return;
+          unity.SendMessage("SwarmWar", "OnBridgeMessage", JSON.stringify(event.data));
+        });
         progress(1);
         loader.classList.add("done");
         setTimeout(function () { loader.remove(); }, 400);
@@ -111,6 +126,7 @@
         console.error(message);
         loader.querySelector(".card").classList.add("error");
         statusText.textContent = text.failed;
+        tellSite({ type: "failed" });
       });
     </script>
   </body>

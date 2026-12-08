@@ -111,6 +111,19 @@ namespace SwarmWar.Game
             root = builder.Build(level, levelIndex, simulation, nodeViews);
         }
 
+        /// <summary>Removes the level from the scene (an online room between battles).</summary>
+        public void Clear()
+        {
+            if (root != null) Object.Destroy(root.gameObject);
+            root = null;
+            nodeViews.Clear();
+            unitViews.Clear();
+            routeLines.Clear();
+            sorties.Clear();
+            seenShots.Clear();
+            puffs.Clear();
+        }
+
         /// <param name="rainAmount">Rain strength 0..1: bees don't fly out in the rain, so the routes dim.</param>
         public void Sync(SwarmSim simulation, PlayerInput input, bool isPlaying, float rainAmount)
         {

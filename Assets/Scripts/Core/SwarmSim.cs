@@ -142,6 +142,11 @@ namespace SwarmWar.Core
         public void Update(float deltaTime)
         {
             if (IsOver) return;
+            if (IsRemote)
+            {
+                Follow(deltaTime);
+                return;
+            }
             Time += deltaTime;
 
             UpdateShots(deltaTime);
@@ -253,30 +258,36 @@ namespace SwarmWar.Core
                 if (unit.Dead) continue;
 
                 Node target = Nodes[unit.Target];
-                float distance = Distance(unit.X, unit.Y, target.X, target.Y);
-                float speed = Balance.unitSpeed;
-                if (isWindy && distance > 1)
-                {
-                    float directionX = (target.X - unit.X) / distance, directionY = (target.Y - unit.Y) / distance;
-                    speed *= 1 + Balance.windFactor * (directionX * weather.windX + directionY * weather.windY);
-                }
-                foreach (var web in Level.webs)
-                {
-                    if (Distance(unit.X, unit.Y, web.x, web.y) < web.radius)
-                    {
-                        speed *= Balance.webSlow;
-                        break;
-                    }
-                }
-
-                float step = Math.Min(distance, speed * deltaTime);
-                if (distance > 0)
-                {
-                    unit.X += (target.X - unit.X) / distance * step;
-                    unit.Y += (target.Y - unit.Y) / distance * step;
-                }
-                if (distance - step < Balance.arriveRadius) Arrive(unit, target);
+                if (Fly(unit, target, isWindy ? weather : null, deltaTime)) Arrive(unit, target);
             }
+        }
+
+        /// <summary>Moves a bee towards its target for one step. Returns true when it has arrived.</summary>
+        private bool Fly(Unit unit, Node target, WeatherData wind, float deltaTime)
+        {
+            float distance = Distance(unit.X, unit.Y, target.X, target.Y);
+            float speed = Balance.unitSpeed;
+            if (wind != null && distance > 1)
+            {
+                float directionX = (target.X - unit.X) / distance, directionY = (target.Y - unit.Y) / distance;
+                speed *= 1 + Balance.windFactor * (directionX * wind.windX + directionY * wind.windY);
+            }
+            foreach (var web in Level.webs)
+            {
+                if (Distance(unit.X, unit.Y, web.x, web.y) < web.radius)
+                {
+                    speed *= Balance.webSlow;
+                    break;
+                }
+            }
+
+            float step = Math.Min(distance, speed * deltaTime);
+            if (distance > 0)
+            {
+                unit.X += (target.X - unit.X) / distance * step;
+                unit.Y += (target.Y - unit.Y) / distance * step;
+            }
+            return distance - step < Balance.arriveRadius;
         }
 
         /// <summary>Enemy bees that meet in flight both die.</summary>

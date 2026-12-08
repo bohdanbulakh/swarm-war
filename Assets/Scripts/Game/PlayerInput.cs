@@ -85,7 +85,7 @@ namespace SwarmWar.Game
             if (guiEvent.type == EventType.KeyDown)
             {
                 if (guiEvent.keyCode == KeyCode.F) game.ToggleSpeed();
-                else if (IsPauseKey(guiEvent)) game.State = UiState.Pause;
+                else if (IsPauseKey(guiEvent) && !game.IsOnline) game.State = UiState.Pause;
                 return;
             }
 
@@ -95,7 +95,7 @@ namespace SwarmWar.Game
             if (guiEvent.type == EventType.MouseDown && isRightButton)
             {
                 int clickedNode = HoveredNode();
-                if (clickedNode >= 0 && Nodes[clickedNode].Owner == SwarmSim.Player) Nodes[clickedNode].Links.Clear();
+                if (clickedNode >= 0 && IsPlayerHive(Nodes[clickedNode])) game.ClearRoutes(clickedNode);
                 else Selected = -1;
                 guiEvent.Use();
             }
@@ -126,7 +126,7 @@ namespace SwarmWar.Game
             int upgradedHive = UpgradeButtonAt != null ? UpgradeButtonAt(screenMouse) : -1;
             if (upgradedHive >= 0)
             {
-                Report(game.Simulation.Upgrade(upgradedHive), upgradedHive);
+                Report(game.Upgrade(upgradedHive), upgradedHive);
                 return;
             }
 
@@ -211,7 +211,7 @@ namespace SwarmWar.Game
         {
             if (Nodes[source].Links.Exists(link => link.Target == target)) return;
 
-            ActionResult result = game.Simulation.ToggleRoute(source, target);
+            ActionResult result = game.ToggleRoute(source, target);
             if (result == ActionResult.Ok || result == ActionResult.MaxRoutesReached) Selected = -1;
             Report(result, source);
         }
@@ -245,14 +245,15 @@ namespace SwarmWar.Game
 
         private void RemoveClickedRoute()
         {
-            foreach (var node in Nodes)
+            for (int source = 0; source < Nodes.Count; source++)
             {
+                Node node = Nodes[source];
                 if (node.Owner != SwarmSim.Player) continue;
-                int routeIndex = node.Links.FindIndex(link =>
+                Link route = node.Links.Find(link =>
                     Board.DistanceToSegment(MouseOnGround, Board.Position(node), Board.Position(Nodes[link.Target])) < RouteClickDistance);
-                if (routeIndex >= 0)
+                if (route != null)
                 {
-                    node.Links.RemoveAt(routeIndex);
+                    game.RemoveRoute(source, route.Target);
                     return;
                 }
             }
@@ -261,15 +262,16 @@ namespace SwarmWar.Game
         /// <summary>Cancels the player's routes crossed by the cursor moving from <paramref name="from"/> to <paramref name="to"/>.</summary>
         private void CutRoutes(Vector2 from, Vector2 to)
         {
-            foreach (var node in Nodes)
+            for (int source = 0; source < Nodes.Count; source++)
             {
+                Node node = Nodes[source];
                 if (node.Owner != SwarmSim.Player) continue;
-                node.Links.RemoveAll(link =>
+                foreach (Link route in node.Links.ToArray())
                 {
-                    if (!TryIntersect(from, to, Board.Position(node), Board.Position(Nodes[link.Target]), out Vector2 crossing)) return false;
+                    if (!TryIntersect(from, to, Board.Position(node), Board.Position(Nodes[route.Target]), out Vector2 crossing)) continue;
                     CutMarks.Enqueue(crossing);
-                    return true;
-                });
+                    game.RemoveRoute(source, route.Target);
+                }
             }
         }
 
