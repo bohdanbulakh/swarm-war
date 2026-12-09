@@ -5,9 +5,12 @@ name: Deploy
 #   editor has no arm64 Linux build, so it cannot run on the server).
 #   Needs the repository secrets UNITY_EMAIL, UNITY_PASSWORD and UNITY_LICENSE
 #   (or UNITY_SERIAL for a Pro license) — see README, "Deployment".
+# server: type check and tests of the game server (server/), including the
+#   scenarios the game's C# rules must play the same way.
 # deploy: on the self-hosted runner on the server itself (label swarm-war), so
-#   nothing has to reach the server from outside; deploy/release.sh puts the
-#   build live in /home/ubuntu/swarm-war. A failed build leaves the site alone.
+#   nothing has to reach the server from outside; deploy/release.sh builds the
+#   game server's image there and puts the site (web/), the build (game/) and
+#   the server live in /home/ubuntu/swarm-war. A failed job leaves the site alone.
 # Without CI secrets the same deploy runs from a desktop: deploy/deploy-local.sh.
 
 on:
@@ -20,6 +23,7 @@ on:
       - 'deploy/build-webgl.sh'
       - 'deploy/deploy-local.sh'
       - 'deploy/.env.example'
+      - 'server/test/**'
 
 # One deploy at a time; a newer push waits rather than cancelling one midway
 concurrency:
@@ -84,15 +88,39 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
   deploy:
-    needs: build
+    needs: [build, server]
     runs-on: [self-hosted, swarm-war]
     timeout-minutes: 10
     steps:
-      - name: Checkout the deploy files
+      - name: Checkout the deploy files, the site and the game server
         uses: actions/checkout@v5
         with:
-          sparse-checkout: deploy
+          sparse-checkout: |
+            deploy
+            web
+            server
+            Assets/Resources
 
       - name: Download the build
         uses: actions/download-artifact@v4

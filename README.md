@@ -38,8 +38,15 @@ Level names and hints are stored in the level files: `name` and `hint` in Ukrain
 | `Assets/Scripts/Game/` | Everything that depends on Unity: `GameView` (main component), `LevelBuilder` and `LevelView` (level scene), `PlayerInput` (controls), `GameUi` and `UiSkin` (menus and HUD), `Loc` (interface texts), `CameraRig`, `Palette`, `Board`, `ViewKit` |
 | `Assets/Resources/Levels/` | Levels in JSON, one file per level |
 | `Assets/Resources/balance.json` | Balance numbers |
-| `Assets/Tests/EditMode/` | Unit tests of the logic (Window -> General -> Test Runner) |
-| `Assets/Editor/` | Automatic creation of the main scene |
+| `Assets/Scripts/Core/SwarmSim.Remote.cs` | An online battle as the game shows it: the server's snapshots applied to the local `SwarmSim` |
+| `Assets/Scripts/Game/Online/` | The link to the site around the game (`WebBridge`, messages in `BridgeMessage`) |
+| `Assets/Plugins/WebGL/SwarmBridge.jslib` | Sends the game's messages to the site in the browser |
+| `Assets/Resources/PvP/` | Maps for online battles: symmetric, player 1 on the left, player 2 on the right |
+| `Assets/Tests/EditMode/` | Unit tests of the logic (Window -> General -> Test Runner); `SharedScenarioTests` checks the rules against the server's |
+| `Assets/Editor/` | Automatic creation of the main scene and the WebGL build |
+| `Assets/WebGLTemplates/SwarmWar/` | The game's web page: loading screen and the bridge to the site |
+| `web/` | The site: home page, sign-in, leaderboard, online rooms (plain HTML, CSS and JavaScript, no build step) |
+| `server/` | The game server (NestJS, Drizzle ORM, PostgreSQL): accounts, leaderboard, matchmaking and the battles themselves |
 
 ## Level format
 
@@ -64,19 +71,46 @@ The interface font is [Noto Sans Display](https://fonts.google.com/noto/specimen
 
 The camera angle is set by the `Pitch` and `Yaw` constants in `CameraRig.cs`.
 
+## Online mode
+
+The site (`web/`) is the front door: playing against bots opens the Unity game as it is; the online mode needs an account and offers a random opponent (rated) or a room shared by link (unrated). In a room both players press "Start", then a 3-second countdown starts the battle. The game itself runs in an `<iframe>` (`/game/`); the site keeps the WebSocket and passes messages to the game with `postMessage`.
+
+The server decides online battles, so they cannot be faked: `server/src/sim/swarm-sim.ts` is a port of `SwarmSim`. Players send only their actions (lay or cancel a route, upgrade a hive); the server steps the battle 20 times a second and sends both players its state 10 times a second. Between snapshots the game keeps the bees flying on its own copy, and the second player sees the map mirrored, so everyone plays from the left (from the bottom on a phone). When a rule changes in `SwarmSim.cs`, change `swarm-sim.ts` the same way: both play `server/test/fixtures/shared-scenarios.json` in their tests.
+
+| Endpoint | |
+|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login` | `{ name, password }` -> `{ token, user }` (JWT, 30 days) |
+| `GET /api/me` | The signed-in player (`Authorization: Bearer <token>`) |
+| `GET /api/leaderboard` | Players with at least one rated battle, best first (Elo, from 1000) |
+| `WS /ws` | `{ event, data }` messages, the first one `auth`; the rest are listed in `server/src/game/protocol.ts` |
+
+A dropped player has 30 seconds to come back (a reload included) before the battle goes to the other side; a battle that lasts 10 minutes goes to the side with more bees.
+
+Local development of the server (Node 24, Docker for the database):
+
+```bash
+cd server && npm install
+docker run -d --name swarm-war-db -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=swarm -p 127.0.0.1:5432:5432 postgres:17-alpine
+npm run build && DATABASE_URL=postgres://postgres:dev@127.0.0.1:5432/swarm JWT_SECRET=dev npm start
+npm test        # rules, rooms, Elo; no database needed
+```
+
+After a change to `server/src/db/schema.ts`: `npm run db:generate` writes a migration to `server/drizzle/`; the server applies it on start.
+
 ## Deployment
 
-The game runs in the browser as a WebGL build, served by nginx on the project's server (Oracle, arm64) and reached through the server's Cloudflare tunnel.
+The site, the WebGL build and the game server run on the project's server (Oracle, arm64) and are reached through the server's Cloudflare tunnel.
 
 | Path | Contents |
 |---|---|
-| `.github/workflows/deploy.yml` | Every push to `main`: builds WebGL with GameCI on GitHub, then the self-hosted runner on the server puts it live |
-| `deploy/release.sh` | Runs on the server: copies a build to `releases/<id>`, switches `releases/current` to it, starts the stack and checks the site |
-| `deploy/compose.yml`, `deploy/nginx.conf` | The stack: nginx |
+| `.github/workflows/deploy.yml` | Every push to `main`: builds WebGL with GameCI on GitHub and tests the server, then the self-hosted runner on the server puts it live |
+| `deploy/release.sh` | Runs on the server: builds the game server's image, copies the site and the build to `releases/<id>`, switches `releases/current` to it, starts the stack and checks it |
+| `deploy/compose.yml`, `deploy/nginx.conf` | The stack: nginx (site, `/game/`, proxy for `/api/` and `/ws`), the game server (`api`) and PostgreSQL (`db`, data in `data/postgres`) |
+| `server/Dockerfile` | The game server's image, built on the server itself |
 | `deploy/build-webgl.sh` | Local WebGL build (needs the WebGL module: `unity install-modules --editor-version 6000.7.0f1 -m webgl`) |
 | `deploy/deploy-local.sh` | Local build and deploy over ssh, without GitHub Actions (`DEPLOY_SSH`, default `oci-connect`) |
 
-On the server everything lives in `/home/ubuntu/swarm-war`: `compose.yml`, `nginx.conf`, `release.sh`, `.env` (template: `deploy/.env.example`) and `releases/`. The site answers on `127.0.0.1:3400` on the server itself.
+On the server everything lives in `/home/ubuntu/swarm-war`: `compose.yml`, `nginx.conf`, `release.sh`, `.env` (template: `deploy/.env.example`; the first deploy adds random `POSTGRES_PASSWORD` and `JWT_SECRET` if they are missing), `releases/` and `data/postgres/`. The site answers on `127.0.0.1:3400` on the server itself.
 
 One-time setup:
 
@@ -90,4 +124,4 @@ One-time setup:
    ```
 3. The domain: a route `<domain> -> http://localhost:3400` (Published application) in the server's tunnel `my-server-oracle`. Its agent is the host's `cloudflared` systemd service, updated with apt from pkg.cloudflare.com.
 
-Rollback to the previous build, on the server: `~/swarm-war/release.sh --rollback` (or `--rollback <id>` with an id from `~/swarm-war/releases`).
+Rollback to the previous release (site, build and game server), on the server: `~/swarm-war/release.sh --rollback` (or `--rollback <id>` with an id from `~/swarm-war/releases`). Database migrations are not rolled back.

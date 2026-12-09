@@ -1,15 +1,13 @@
 # Production stack on the Oracle server (arm64), in /home/ubuntu/swarm-war.
-# deploy/release.sh copies this file and nginx.conf there on every deploy and puts
-# each WebGL build into releases/<id>; releases/current points at the live one.
+# deploy/release.sh copies this file and nginx.conf there on every deploy, puts each release (the site from web/
+# plus the WebGL build in game/) into releases/<id> (releases/current points at the live one) and builds the game
+# server's image as swarm-war-api:<id>, tagged swarm-war-api:current.
 # Variables: /home/ubuntu/swarm-war/.env (template: deploy/.env.example). By hand:
 #   cd /home/ubuntu/swarm-war && docker compose up -d
 # The site is published on loopback only (Docker publishes ports past ufw, so
 # never 0.0.0.0 here). The internet reaches it through the server's Cloudflare
 # tunnel (cloudflared systemd service on the host, tunnel my-server-oracle):
 # a route <domain> -> http://localhost:3400.
-#
-# Online mode later: a game server becomes one more service here, and nginx
-# passes its path (for example /ws) to it.
 name: swarm-war
 
 x-logging: &logging
@@ -36,3 +34,39 @@ services:
       start_period: 5s
       start_interval: 1s
 
+  # The online mode: accounts, leaderboard, rooms and the battles themselves (server/)
+  api:
+    image: swarm-war-api:current
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      DATABASE_URL: postgres://swarm:${POSTGRES_PASSWORD:?set in .env}@db:5432/swarm
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: swarm
+      POSTGRES_DB: swarm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "swarm", "-d", "swarm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+      start_interval: 1s
