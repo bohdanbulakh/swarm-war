@@ -75,7 +75,9 @@ ensure_secret JWT_SECRET
 
 install -d "$releases"
 if [ "$here" != "$STACK" ]; then
-  install -m 644 "$here/compose.yml" "$here/nginx.conf" "$STACK/"
+  # Written over the old files, not replaced: nginx.conf is bind-mounted into the running container as a single
+  # file, and a replaced file (a new inode) would stay invisible to it
+  for file in compose.yml nginx.conf; do cat "$here/$file" > "$STACK/$file"; done
   install -m 755 "$here/release.sh" "$STACK/"   # for rollbacks by hand: ~/swarm-war/release.sh --rollback
 fi
 
