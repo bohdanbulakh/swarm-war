@@ -16,7 +16,7 @@ const texts = {
     random: 'Випадковий суперник', randomHint: 'рейтинговий бій', friend: 'Грати з другом', friendHint: 'за посиланням, без рейтингу',
     codePlaceholder: 'Код кімнати', join: 'Увійти',
     searching: 'Шукаємо суперника…', searchingHint: 'Щойно хтось знайдеться, ви потрапите в кімнату.', cancel: 'Скасувати',
-    roomRated: 'Рейтинговий бій', roomFriend: 'Гра з другом',
+    roomRated: 'Рейтинговий бій', roomRematch: 'Реванш без рейтингу', roomFriend: 'Гра з другом',
     inviteHint: 'Надішліть посилання другові — щойно він зайде, натисніть «Почати».', copy: 'Копіювати', copied: 'Посилання скопійовано', share: 'Поділитися', code: 'Код',
     waitingPlayer: 'чекаємо гравця…', you: 'ви', loading: 'завантажує гру…', ready: 'готовий ✓', notReady: 'не готовий', away: 'зв’язок втрачено…',
     start: 'Почати', cancelStart: 'Я не готовий', leave: 'Вийти',
@@ -45,7 +45,7 @@ const texts = {
     random: 'Random opponent', randomHint: 'rated battle', friend: 'Play a friend', friendHint: 'by link, unrated',
     codePlaceholder: 'Room code', join: 'Join',
     searching: 'Looking for an opponent…', searchingHint: 'As soon as someone turns up, you go to the room.', cancel: 'Cancel',
-    roomRated: 'Rated battle', roomFriend: 'Game with a friend',
+    roomRated: 'Rated battle', roomRematch: 'Unrated rematch', roomFriend: 'Game with a friend',
     inviteHint: 'Send the link to a friend; once they are in, press “Start”.', copy: 'Copy', copied: 'Link copied', share: 'Share', code: 'Code',
     waitingPlayer: 'waiting for a player…', you: 'you', loading: 'loading the game…', ready: 'ready ✓', notReady: 'not ready', away: 'connection lost…',
     start: 'Start', cancelStart: 'Not ready', leave: 'Leave',
@@ -478,9 +478,9 @@ function renderRoom() {
   }
   const me = room.players[room.you - 1];
   const other = room.players[2 - room.you];
-  $('#room-title').textContent = t(room.rated ? 'roomRated' : 'roomFriend');
+  $('#room-title').textContent = t(room.rated ? 'roomRated' : room.fromQueue ? 'roomRematch' : 'roomFriend');
 
-  const invite = !room.rated && !other;
+  const invite = !room.fromQueue && !other;
   $('#invite').hidden = !invite;
   if (invite) {
     $('#invite-link').value = `${location.origin}/#/room/${room.code}`;

@@ -20,8 +20,9 @@ export interface MatchRecord {
   winnerId: number | null;
   reason: string;
   duration: number;
-  /** rating each player has after the battle, by user id (rated battles only) */
-  ratings: Map<number, number>;
+  /** how much each player's rating moves, by user id (rated battles only); added to the stored rating, so a write
+   * based on a stale in-memory rating cannot undo an earlier battle */
+  ratingDeltas: Map<number, number>;
   /** points the winner gained (rated battles only) */
   ratingChange: number;
 }
@@ -81,7 +82,7 @@ export class UsersService {
         const result = match.winnerId === null ? 'draws' : match.winnerId === id ? 'wins' : 'losses';
         await tx
           .update(users)
-          .set({ rating: match.ratings.get(id)!, [result]: sql`${users[result]} + 1` })
+          .set({ rating: sql`${users.rating} + ${match.ratingDeltas.get(id)!}`, [result]: sql`${users[result]} + 1` })
           .where(eq(users.id, id));
       }
     });

@@ -108,6 +108,38 @@ describe('Room', () => {
     expect(a.rating).toBe(1005);
   });
 
+  it('rates only the first battle of a queue pair; rematches are unrated', () => {
+    const h = hooks();
+    const room = new Room('ABCDEF', true, h);
+    const a = client(1);
+    const b = client(2);
+    room.join(a);
+    room.join(b);
+    for (let battle = 0; battle < 3; battle++) {
+      readyBoth(room, a, b);
+      vi.advanceTimersByTime(COUNTDOWN_SECONDS * 1000);
+      room.surrender(2);
+    }
+    expect(h.results.map((result) => result.rated)).toEqual([true, false, false]);
+    expect(a.last('end').rated).toBe(false);
+    expect(a.last('room')).toMatchObject({ rated: false, fromQueue: true });
+  });
+
+  it('keeps the seat’s rating when the player comes back with a connection made before the battle ended', () => {
+    const room = new Room('ABCDEF', true, hooks());
+    const a = client(1);
+    const b = client(2);
+    room.join(a);
+    room.join(b);
+    readyBoth(room, a, b);
+    vi.advanceTimersByTime(COUNTDOWN_SECONDS * 1000);
+    const stale = client(2, 1000); // read from the database before the result was stored
+    room.surrender(2);
+    room.reconnect(stale);
+    expect(stale.rating).toBe(995);
+    expect(a.last('room').players[1].rating).toBe(995);
+  });
+
   it('waits for a dropped player, then gives the battle to the other side', () => {
     const h = hooks();
     const room = new Room('ABCDEF', true, h);

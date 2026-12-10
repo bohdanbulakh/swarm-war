@@ -84,7 +84,7 @@ export class LobbyService implements RoomHooks {
   joinRoom(client: Client, code: string): void {
     const room = this.rooms.get(code);
     if (room?.has(client.userId)) return room.reconnect(client);
-    if (!room || room.rated) return client.send('error', { code: 'roomNotFound' });
+    if (!room || room.fromQueue) return client.send('error', { code: 'roomNotFound' });
     if (room.isFull) return client.send('error', { code: 'roomFull' });
     this.leaveAll(client.userId);
     this.enter(room, client);
@@ -113,11 +113,11 @@ export class LobbyService implements RoomHooks {
     if (room && !room.has(userId)) this.roomOfUser.delete(userId);
   }
 
-  private newRoom(rated: boolean): Room {
+  private newRoom(fromQueue: boolean): Room {
     let code: string;
     do code = Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
     while (this.rooms.has(code));
-    const room = new Room(code, rated, this);
+    const room = new Room(code, fromQueue, this);
     this.rooms.set(code, room);
     return room;
   }
@@ -151,9 +151,9 @@ export class LobbyService implements RoomHooks {
         winnerId,
         reason: result.reason,
         duration: result.duration,
-        ratings: new Map([
-          [one.userId, ratings[0]],
-          [two.userId, ratings[1]],
+        ratingDeltas: new Map([
+          [one.userId, ratings[0] - one.rating],
+          [two.userId, ratings[1] - two.rating],
         ]),
         ratingChange: Math.abs(ratings[0] - one.rating),
       })

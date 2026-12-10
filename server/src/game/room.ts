@@ -52,7 +52,8 @@ export type RoomState = 'lobby' | 'countdown' | 'playing';
 /**
  * Two seats and what happens between them: waiting for the second player, both pressing "Start", the countdown,
  * the battle itself and its result. Side 1 is seat 0, side 2 is seat 1. After a battle both stay for a rematch.
- * A rated room comes from the random queue; a room shared by link is unrated, so friends cannot farm points.
+ * Only the first battle of a random-queue pair is rated: rematches and rooms shared by link are unrated, so friends
+ * cannot farm points.
  */
 export class Room {
   state: RoomState = 'lobby';
@@ -62,12 +63,18 @@ export class Room {
   private sim?: SwarmSim;
   private map?: PvpMap;
   private ticks = 0;
+  private ratedBattlePlayed = false;
 
   constructor(
     readonly code: string,
-    readonly rated: boolean,
+    readonly fromQueue: boolean,
     private readonly hooks: RoomHooks,
   ) {}
+
+  /** Whether the next battle in this room changes ratings. */
+  get rated(): boolean {
+    return this.fromQueue && !this.ratedBattlePlayed;
+  }
 
   get isFull(): boolean {
     return this.seats.every((seat) => seat !== null);
@@ -101,7 +108,7 @@ export class Room {
 
     const other = this.seats[1 - index];
     // A random pair is over when one of them leaves; a link room keeps waiting for someone with the link.
-    if (this.rated && other) {
+    if (this.fromQueue && other) {
       other.client.send('roomClosed', { reason: 'opponentLeft' });
       this.seats[1 - index] = null;
     }
@@ -129,6 +136,8 @@ export class Room {
     if (index < 0) return;
     const seat = this.seats[index]!;
     clearTimeout(seat.dropTimer);
+    // The seat's rating already holds the results of this room's battles, which may not be stored yet
+    client.rating = seat.client.rating;
     seat.client = client;
     seat.connected = true;
     this.broadcastRoom();
@@ -217,10 +226,12 @@ export class Room {
     sim.finish(winner);
     const players = this.seats.map((seat) => seat!.client) as [Client, Client];
     const before = players.map((player) => player.rating);
+    const rated = this.rated;
+    this.ratedBattlePlayed = true;
     const after = this.hooks.finished({
       room: this,
       map: this.map!.id,
-      rated: this.rated,
+      rated,
       players,
       winner,
       reason,
@@ -231,7 +242,7 @@ export class Room {
     this.state = 'lobby';
     for (const seat of this.seats) seat!.ready = false;
     const ratings = players.map((_, index) => ({ side: index + 1, before: before[index], after: after[index] }));
-    this.seats.forEach((seat, index) => seat!.client.send('end', { winner, reason, you: index + 1, rated: this.rated, ratings, snapshot: takeSnapshot(sim) }));
+    this.seats.forEach((seat, index) => seat!.client.send('end', { winner, reason, you: index + 1, rated, ratings, snapshot: takeSnapshot(sim) }));
     this.sim = undefined;
     this.broadcastRoom();
   }
@@ -254,7 +265,7 @@ export class Room {
         : null,
     );
     this.seats.forEach((seat, index) => {
-      if (seat?.connected) seat.client.send('room', { code: this.code, rated: this.rated, state: this.state, you: index + 1, players });
+      if (seat?.connected) seat.client.send('room', { code: this.code, rated: this.rated, fromQueue: this.fromQueue, state: this.state, you: index + 1, players });
     });
   }
 
