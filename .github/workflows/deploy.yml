@@ -110,6 +110,8 @@ jobs:
 
   deploy:
     needs: [build, server]
+    # Only main reaches production, also for a manual run started on another branch
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, swarm-war]
     timeout-minutes: 10
     steps:
