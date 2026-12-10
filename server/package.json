@@ -39,5 +39,8 @@
   "private": true,
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "ws": "$ws"
   }
 }
