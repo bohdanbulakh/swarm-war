@@ -111,8 +111,10 @@ namespace SwarmWar.Game
             { "hud.surrenderSure", new[] { "Точно здатися?", "Really surrender?" } },
             { "hud.online", new[] { "Онлайн", "Online" } },
             { "menu.toSite", new[] { "На головну", "Home" } },
-            { "hud.rain", new[] { "ДОЩ · ніхто не вилітає з вуликів", "RAIN · no one leaves the hives" } },
-            { "hud.wind", new[] { "ВІТЕР · проти нього бджоли летять повільніше", "WIND · bees fly slower against it" } },
+            { "hud.rain", new[] { "ДОЩ", "RAIN" } },
+            { "hud.rainHint", new[] { "ніхто не вилітає з вуликів", "no one leaves the hives" } },
+            { "hud.wind", new[] { "ВІТЕР", "WIND" } },
+            { "hud.windHint", new[] { "проти нього бджоли летять повільніше", "bees fly slower against it" } },
 
             // Sides
             { "owner.0", new[] { "Нічий", "Neutral" } },

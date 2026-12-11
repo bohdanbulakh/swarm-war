@@ -407,7 +407,7 @@ function render() {
 
 function applyTexts() {
   document.documentElement.lang = lang;
-  document.title = `${t('title')} · ${lang === 'uk' ? 'Swarm War' : 'Війна роїв'}`;
+  document.title = t('title');
   for (const element of document.querySelectorAll('[data-t]')) element.textContent = t(element.dataset.t);
   for (const element of document.querySelectorAll('[data-t-placeholder]')) element.placeholder = t(element.dataset.tPlaceholder);
   for (const element of document.querySelectorAll('[data-t-title]')) element.title = t(element.dataset.tTitle);
@@ -418,7 +418,7 @@ function renderHome() {
   const account = $('#account');
   account.replaceChildren();
   if (auth.user) {
-    account.append(`${t('signedInAs')} `, el('b', auth.user.name), ` · ${auth.user.rating}`);
+    account.append(whoCard(auth.user));
     const out = el('button', t('logout'), 'linklike');
     out.onclick = () => {
       auth.clear();
@@ -463,7 +463,18 @@ async function renderLeaders() {
 }
 
 function renderOnline() {
-  $('#online-who').textContent = auth.user ? `${t('signedInAs')} ${auth.user.name} · ${t('rating')}: ${auth.user.rating}` : '';
+  $('#online-who').replaceChildren(...(auth.user ? [whoCard(auth.user)] : []));
+}
+
+/** The signed-in player: name on the left, rating on the right. */
+function whoCard(user) {
+  const who = el('div', '', 'who');
+  const name = el('div', '', 'who-name');
+  name.append(el('small', t('signedInAs')), el('b', user.name));
+  const rating = el('div', '', 'who-rating');
+  rating.append(el('small', t('rating')), el('b', String(user.rating)));
+  who.append(name, rating);
+  return who;
 }
 
 function renderRoom() {
@@ -500,7 +511,8 @@ function renderRoom() {
       const dot = el('span', '', 'dot');
       dot.style.background = colors[index + 1];
       const name = el('span', player.name, 'name');
-      name.append(el('small', `${player.rating}${index + 1 === room.you ? ` · ${t('you')}` : ''}`));
+      name.append(el('small', String(player.rating)));
+      if (index + 1 === room.you) name.append(el('span', t('you'), 'you-tag'));
       const state = !player.connected ? t('away') : !player.loaded ? t('loading') : player.ready ? t('ready') : t('notReady');
       li.append(dot, name, el('span', state, `state${player.ready && player.connected ? ' ok' : ''}`));
       return li;

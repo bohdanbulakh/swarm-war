@@ -13,7 +13,7 @@ namespace SwarmWar.Game
     internal class UiSkin
     {
         public readonly Texture2D Star, Dot, Hexagon;
-        public readonly GUIStyle Card, Shadow, Primary, Secondary, Ghost, HudButton, LevelCard, Chip, Pill, Toast, Alert;
+        public readonly GUIStyle Card, Shadow, Primary, Secondary, Ghost, HudButton, LevelCard, Chip, Pill, Toast, Alert, AlertTitle, AlertText;
         public readonly GUIStyle Display, Title, Tag, Body, BodyLeft, Caption, CardNumber, CardName;
         public readonly GUIStyle PillTitle, PillNumber, PillMuted;
 
@@ -59,6 +59,9 @@ namespace SwarmWar.Game
             Alert = Surface(Rounded(15, Palette.UiHoney, Color.clear, 0, Palette.UiHoneyOutline, 2), 16);
             Alert.padding = new RectOffset(S(18), S(18), S(5), S(6));
             SetText(Alert, heavy, 14, Palette.UiInk, TextAnchor.MiddleCenter);
+            AlertTitle = Text(heavy, 14, Palette.UiInk, TextAnchor.MiddleLeft, false);
+            AlertText = Text(regular, 14, Palette.UiInk, TextAnchor.MiddleLeft, false);
+            AlertTitle.margin = AlertText.margin = new RectOffset();
 
             Display = Text(heavy, 44, Palette.UiInk, TextAnchor.MiddleCenter, true);
             Title = Text(heavy, 32, Palette.UiInk, TextAnchor.MiddleCenter, true);

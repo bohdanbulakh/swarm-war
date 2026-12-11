@@ -136,13 +136,16 @@ namespace SwarmWar.Game
             float top = P(5), height = P(28), gap = P(6), inset = P(11);
             float x = P(8);
 
-            // Level.
-            string levelText = game.IsOnline
-                ? (compact ? Loc.T("hud.online") : Loc.T("hud.online") + " · " + LevelName(level))
-                : compact ? (game.LevelIndex + 1).ToString() : (game.LevelIndex + 1) + " · " + LevelName(level);
-            float levelWidth = skin.PillTitle.CalcSize(new GUIContent(levelText)).x;
-            Rect pill = Pill(x, top, levelWidth + inset * 2, height);
-            GUI.Label(new Rect(pill.x + inset, top, levelWidth, height), levelText, skin.PillTitle);
+            // Level: its number (or "Online") dimmed, then the name in bold; narrow screens show only the first.
+            string levelTag = game.IsOnline ? Loc.T("hud.online") : (game.LevelIndex + 1).ToString();
+            string levelName = compact ? "" : LevelName(level);
+            GUIStyle tagStyle = compact ? skin.PillTitle : skin.PillMuted;
+            float tagWidth = tagStyle.CalcSize(new GUIContent(levelTag)).x;
+            float nameGap = compact ? 0 : P(7);
+            float nameWidth = compact ? 0 : skin.PillTitle.CalcSize(new GUIContent(levelName)).x;
+            Rect pill = Pill(x, top, inset + tagWidth + nameGap + nameWidth + inset, height);
+            GUI.Label(new Rect(pill.x + inset, top, tagWidth, height), levelTag, tagStyle);
+            if (!compact) GUI.Label(new Rect(pill.x + inset + tagWidth + nameGap, top, nameWidth, height), levelName, skin.PillTitle);
             x = pill.xMax + gap;
 
             // Honey. Wide enough for three digits so the pills do not jump as the number grows.
@@ -231,9 +234,18 @@ namespace SwarmWar.Game
             WeatherData weather = simulation.CurrentWeather();
             if (weather != null)
             {
-                string weatherText = Loc.T(weather.type == "rain" ? "hud.rain" : "hud.wind");
-                Vector2 size = skin.Alert.CalcSize(new GUIContent(weatherText));
-                GUI.Label(new Rect((Screen.width - size.x) / 2, hudBottom + P(6), size.x, size.y), weatherText, skin.Alert);
+                bool rain = weather.type == "rain";
+                var title = new GUIContent(Loc.T(rain ? "hud.rain" : "hud.wind"));
+                var hint = new GUIContent(Loc.T(rain ? "hud.rainHint" : "hud.windHint"));
+                float titleWidth = skin.AlertTitle.CalcSize(title).x, hintWidth = skin.AlertText.CalcSize(hint).x, spacing = P(8);
+                RectOffset padding = skin.Alert.padding;
+                float alertHeight = skin.Alert.CalcSize(title).y;
+                var alert = new Rect(0, hudBottom + P(6), padding.left + titleWidth + spacing + hintWidth + padding.right, alertHeight);
+                alert.x = (Screen.width - alert.width) / 2;
+                GUI.Label(alert, GUIContent.none, skin.Alert);
+                float textY = alert.y + padding.top, textHeight = alert.height - padding.vertical;
+                GUI.Label(new Rect(alert.x + padding.left, textY, titleWidth, textHeight), title, skin.AlertTitle);
+                GUI.Label(new Rect(alert.x + padding.left + titleWidth + spacing, textY, hintWidth, textHeight), hint, skin.AlertText);
             }
 
             // Messages at the bottom: the newest is the lowest and the brightest. A long one wraps to the screen width.
