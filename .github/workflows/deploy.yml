@@ -9,7 +9,7 @@ name: Deploy
 #   scenarios the game's C# rules must play the same way.
 # deploy: on the self-hosted runner on the server itself (label swarm-war), so
 #   nothing has to reach the server from outside; deploy/release.sh builds the
-#   game server's image there and puts the site (web/), the build (game/) and
+#   game server's image there and puts the site (web/dist), the build (game/) and
 #   the server live in /home/ubuntu/swarm-war. A failed job leaves the site alone.
 # Without CI secrets the same deploy runs from a desktop: deploy/deploy-local.sh.
 
@@ -88,6 +88,34 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The site (web/, React + Vite) is built here: the server needs no Node.js for it
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Upload the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 7
+
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -109,20 +137,25 @@ jobs:
       - run: npm test
 
   deploy:
-    needs: [build, server]
+    needs: [build, site, server]
     # Only main reaches production, also for a manual run started on another branch
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, swarm-war]
     timeout-minutes: 10
     steps:
-      - name: Checkout the deploy files, the site and the game server
+      - name: Checkout the deploy files and the game server
         uses: actions/checkout@v5
         with:
           sparse-checkout: |
             deploy
-            web
             server
             Assets/Resources
+
+      - name: Download the site
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/dist
 
       - name: Download the build
         uses: actions/download-artifact@v4

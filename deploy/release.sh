@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Puts a release live on the server. Runs on the server itself: from the deploy workflow (self-hosted runner)
-# or from deploy/deploy-local.sh over ssh, in a checkout that has deploy/, web/, server/ and Assets/Resources/.
+# or from deploy/deploy-local.sh over ssh, in a checkout that has deploy/, server/, Assets/Resources/ and the built
+# site in web/dist/ (npm run build in web/; the workflow and deploy-local.sh build it elsewhere and bring it along).
 #   release.sh <WebGL build folder> <release id>
 #   release.sh --rollback [release id]   (no id: the release before the current one)
-# A release is the site (web/) with the WebGL build in game/, copied to $STACK/releases/<id>; releases/current
+# A release is the site (web/dist/) with the WebGL build in game/, copied to $STACK/releases/<id>; releases/current
 # is then switched to it in one step, so visitors never see a half-copied site. The game server's image is built
 # here (natively for arm64) as swarm-war-api:<id> and tagged swarm-war-api:current. The last $KEEP releases and
 # their images stay for rollbacks. A rollback does not undo database migrations: they only ever add to the schema.
@@ -66,8 +67,8 @@ fi
 [ $# -eq 2 ] || die "usage: release.sh <WebGL build folder> <release id> | --rollback [id]"
 src=$1 id=$2
 [ -f "$src/index.html" ] || die "$src has no index.html: not a WebGL build"
-for part in web/index.html server/Dockerfile Assets/Resources/balance.json; do
-  [ -e "$repo/$part" ] || die "$repo/$part is missing: run from a checkout with deploy, web, server and Assets/Resources"
+for part in web/dist/index.html server/Dockerfile Assets/Resources/balance.json; do
+  [ -e "$repo/$part" ] || die "$repo/$part is missing: run from a checkout with deploy, server, Assets/Resources and the built site in web/dist"
 done
 
 ensure_secret POSTGRES_PASSWORD
@@ -93,13 +94,10 @@ docker build --quiet --tag "$api:$id" --file "$context/server/Dockerfile" "$cont
 echo "built $api:$id"
 
 rm -rf "$releases/$id.tmp" "$releases/$id"
-cp -a "$repo/web" "$releases/$id.tmp"
+# Vite puts a content hash in the names of the site's scripts and styles (assets/), so a release never serves
+# old ones from a cache
+cp -a "$repo/web/dist" "$releases/$id.tmp"
 cp -a "$src" "$releases/$id.tmp/game"
-# A new address for the stylesheet and script in every release: the browser (and Cloudflare, which overrides
-# no-cache with its own browser TTL) would otherwise keep the old ones for hours
-sed -i -e "s|href=\"style.css\"|href=\"style.css?v=$id\"|" -e "s|src=\"app.js\"|src=\"app.js?v=$id\"|" "$releases/$id.tmp/index.html"
-grep -q "style.css?v=$id" "$releases/$id.tmp/index.html" && grep -q "app.js?v=$id" "$releases/$id.tmp/index.html" ||
-  { echo "index.html: stylesheet or script tag not found" >&2; exit 1; }
 chmod -R a+rX "$releases/$id.tmp"
 mv -T "$releases/$id.tmp" "$releases/$id"
 

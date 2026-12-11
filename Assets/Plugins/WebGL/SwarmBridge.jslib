@@ -1,4 +1,4 @@
-// Messages from the game to the site around it (web/app.js), which owns the connection to the server.
+// Messages from the game to the site around it (web/src/services/bridge.js), which owns the connection to the server.
 mergeInto(LibraryManager.library, {
   SwarmBridge_Post: function (json) {
     if (window.parent === window) return;

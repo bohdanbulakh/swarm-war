@@ -1,0 +1,4 @@
+/** One of the site's screens, centred on the page; it rises in when it appears. */
+export default function Screen({ children }) {
+  return <section className="screen">{children}</section>;
+}

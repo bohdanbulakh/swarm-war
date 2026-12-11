@@ -3,7 +3,7 @@ using SwarmWar.Core;
 
 namespace SwarmWar.Game
 {
-    /// <summary>A message from the site (web/app.js) about the online battle: prepare, start, snapshot, end or reset.</summary>
+    /// <summary>A message from the site (web/src/services/online.js) about the online battle: prepare, start, snapshot, end or reset.</summary>
     [Serializable]
     internal class BridgeMessage
     {

@@ -44,7 +44,7 @@ Level names and hints are stored in the level files: `name` and `hint` in Ukrain
 | `Assets/Tests/EditMode/` | Unit tests of the logic (Window -> General -> Test Runner); `SharedScenarioTests` checks the rules against the server's |
 | `Assets/Editor/` | Automatic creation of the main scene and the WebGL build |
 | `Assets/WebGLTemplates/SwarmWar/` | The game's web page: loading screen and the bridge to the site |
-| `web/` | The site: home page, sign-in, leaderboard, online rooms (plain HTML, CSS and JavaScript, no build step) |
+| `web/` | The site: home page, sign-in, leaderboard, online rooms (React + Vite: `src/services/` for the connection, the game frame and routes, `src/screens/` and `src/components/` for the UI) |
 | `server/` | The game server (NestJS, Drizzle ORM, PostgreSQL): accounts, leaderboard, matchmaking and the battles themselves |
 
 ## Level format
@@ -96,13 +96,21 @@ npm test        # rules, rooms, Elo; no database needed
 
 After a change to `server/src/db/schema.ts`: `npm run db:generate` writes a migration to `server/drizzle/`; the server applies it on start.
 
+The site, with the game server above running on port 3000 (`/api` and `/ws` are proxied to it; `/game/` to a static server with a WebGL build on port 8080, e.g. `npx serve -l 8080 Build/WebGL`; `API_URL` and `GAME_URL` change the targets):
+
+```bash
+cd web && npm install
+npm run dev     # http://localhost:5173
+npm run build   # web/dist, what goes live
+```
+
 ## Deployment
 
 The site, the WebGL build and the game server run on the project's server (Oracle, arm64) and are reached through the server's Cloudflare tunnel.
 
 | Path | Contents |
 |---|---|
-| `.github/workflows/deploy.yml` | Every push to `main`: builds WebGL with GameCI on GitHub and tests the server, then the self-hosted runner on the server puts it live |
+| `.github/workflows/deploy.yml` | Every push to `main`: builds WebGL with GameCI and the site with Vite on GitHub and tests the server, then the self-hosted runner on the server puts it live |
 | `deploy/release.sh` | Runs on the server: builds the game server's image, copies the site and the build to `releases/<id>`, switches `releases/current` to it, starts the stack and checks it |
 | `deploy/compose.yml`, `deploy/nginx.conf` | The stack: nginx (site, `/game/`, proxy for `/api/` and `/ws`), the game server (`api`) and PostgreSQL (`db`, data in `data/postgres`) |
 | `server/Dockerfile` | The game server's image, built on the server itself |

@@ -1,5 +1,5 @@
 # Production stack on the Oracle server (arm64), in /home/ubuntu/swarm-war.
-# deploy/release.sh copies this file and nginx.conf there on every deploy, puts each release (the site from web/
+# deploy/release.sh copies this file and nginx.conf there on every deploy, puts each release (the site built from web/
 # plus the WebGL build in game/) into releases/<id> (releases/current points at the live one) and builds the game
 # server's image as swarm-war-api:<id>, tagged swarm-war-api:current.
 # Variables: /home/ubuntu/swarm-war/.env (template: deploy/.env.example). By hand:
