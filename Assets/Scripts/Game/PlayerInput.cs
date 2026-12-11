@@ -91,15 +91,8 @@ namespace SwarmWar.Game
 
             if (isPressed) TrackPress();
 
-            bool isLeftButton = guiEvent.button == 0, isRightButton = guiEvent.button == 1;
-            if (guiEvent.type == EventType.MouseDown && isRightButton)
-            {
-                int clickedNode = HoveredNode();
-                if (clickedNode >= 0 && IsPlayerHive(Nodes[clickedNode])) game.ClearRoutes(clickedNode);
-                else Selected = -1;
-                guiEvent.Use();
-            }
-            else if (guiEvent.type == EventType.MouseDown && isLeftButton)
+            bool isLeftButton = guiEvent.button == 0;
+            if (guiEvent.type == EventType.MouseDown && isLeftButton)
             {
                 BeginPress(screenMouse);
                 guiEvent.Use();

@@ -12,7 +12,6 @@ export const readyMessage = z.object({ ready: z.boolean() });
 
 export const actionMessage = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('route'), from: nodeIndex, to: nodeIndex }), // lays a route, or cancels it if there is one
-  z.object({ kind: z.literal('clear'), node: nodeIndex }), // cancels all routes of a hive
   z.object({ kind: z.literal('upgrade'), node: nodeIndex }),
 ]);
 

@@ -115,12 +115,6 @@ namespace SwarmWar.Game
             if (IsOnline) WebBridge.PostAction("route", source, target);
         }
 
-        internal void ClearRoutes(int source)
-        {
-            Simulation.Nodes[source].Links.Clear();
-            if (IsOnline) WebBridge.PostAction("clear", source);
-        }
-
         internal ActionResult Upgrade(int hive)
         {
             ActionResult result = Simulation.Upgrade(hive);

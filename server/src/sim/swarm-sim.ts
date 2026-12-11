@@ -110,15 +110,6 @@ export class SwarmSim {
     return 'ok';
   }
 
-  /** Cancels every route of a hive. */
-  clearRoutes(owner: number, nodeIndex: number): ActionResult {
-    if (!this.isIndex(nodeIndex)) return 'invalid';
-    const node = this.nodes[nodeIndex];
-    if (node.kind !== 'hive' || node.owner !== owner) return 'invalid';
-    node.links = [];
-    return 'removed';
-  }
-
   upgrade(owner: number, nodeIndex: number): ActionResult {
     if (!this.isIndex(nodeIndex)) return 'invalid';
     const node = this.nodes[nodeIndex];

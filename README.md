@@ -20,7 +20,6 @@ The scene is empty: all game objects are created from code at startup.
 | Drag from your hive to another node | The same in one move; if released off a node, the hive stays selected |
 | Green arrow button above a hive | Upgrade it for honey (appears when you have enough) |
 | Click a route line, or move across it with the button held | Cancel that route |
-| Right-click your own hive | Cancel all its routes |
 | F | Speed x2 |
 | P or Esc | Pause |
 

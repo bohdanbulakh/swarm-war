@@ -80,8 +80,8 @@ namespace SwarmWar.Game
                 "Клубок: якщо в ціль за секунду прилітає шість і більше бджіл, кожна б'є в півтора раза сильніше.",
                 "Clump: when six or more bees reach a target within a second, each one hits one and a half times harder." } },
             { "help.cancel", new[] {
-                "Скасувати маршрут — клікнути по лінії або перерізати її: затиснути кнопку миші й провести впоперек. Правий клік по вулику скасовує всі його маршрути. F — швидкість ×2, P — пауза.",
-                "To cancel a route, click its line or cut it: hold the mouse button and swipe across. Right-click a hive to cancel all its routes. F — speed ×2, P — pause." } },
+                "Скасувати маршрут — клікнути по лінії або перерізати її: затиснути кнопку миші й провести впоперек. F — швидкість ×2, P — пауза.",
+                "To cancel a route, click its line or cut it: hold the mouse button and swipe across. F — speed ×2, P — pause." } },
 
             // Level brief
             { "brief.level", new[] { "РІВЕНЬ {0}", "LEVEL {0}" } },

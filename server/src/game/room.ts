@@ -166,7 +166,6 @@ export class Room {
     if (index < 0 || this.state !== 'playing' || !this.sim) return;
     const side = index + 1;
     if (action.kind === 'route') this.sim.toggleRoute(side, action.from, action.to);
-    else if (action.kind === 'clear') this.sim.clearRoutes(side, action.node);
     else this.sim.upgrade(side, action.node);
   }
 
