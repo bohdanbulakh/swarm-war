@@ -95,6 +95,11 @@ echo "built $api:$id"
 rm -rf "$releases/$id.tmp" "$releases/$id"
 cp -a "$repo/web" "$releases/$id.tmp"
 cp -a "$src" "$releases/$id.tmp/game"
+# A new address for the stylesheet and script in every release: the browser (and Cloudflare, which overrides
+# no-cache with its own browser TTL) would otherwise keep the old ones for hours
+sed -i -e "s|href=\"style.css\"|href=\"style.css?v=$id\"|" -e "s|src=\"app.js\"|src=\"app.js?v=$id\"|" "$releases/$id.tmp/index.html"
+grep -q "style.css?v=$id" "$releases/$id.tmp/index.html" && grep -q "app.js?v=$id" "$releases/$id.tmp/index.html" ||
+  { echo "index.html: stylesheet or script tag not found" >&2; exit 1; }
 chmod -R a+rX "$releases/$id.tmp"
 mv -T "$releases/$id.tmp" "$releases/$id"
 
