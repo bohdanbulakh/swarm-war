@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import Button from '../../components/Button';
+import TextInput from '../../components/TextInput';
 import { useT } from '../../i18n/i18n';
 import { send, setOnlineError } from '../../services/online';
 
@@ -16,8 +18,9 @@ export default function JoinRoomForm() {
   }
 
   return (
-    <form className="join" onSubmit={submit}>
-      <input
+    <form className="mt-4 grid grid-cols-[1fr_auto] gap-2" onSubmit={submit}>
+      <TextInput
+        className="font-bold tracking-[.15em] uppercase placeholder:font-normal placeholder:tracking-normal placeholder:normal-case"
         name="code"
         value={code}
         onChange={(event) => setCode(event.target.value)}
@@ -27,9 +30,7 @@ export default function JoinRoomForm() {
         autoComplete="off"
         placeholder={t('codePlaceholder')}
       />
-      <button className="button" type="submit">
-        {t('join')}
-      </button>
+      <Button type="submit">{t('join')}</Button>
     </form>
   );
 }

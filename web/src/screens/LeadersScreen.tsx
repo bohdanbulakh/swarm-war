@@ -2,19 +2,25 @@ import { useEffect, useState } from 'react';
 import BackLink from '../components/BackLink';
 import Card from '../components/Card';
 import Screen from '../components/Screen';
+import { Text, Title } from '../components/Text';
+import { cx } from '../lib/cx';
 import { useT } from '../i18n/i18n';
 import { api } from '../lib/api';
 import { useStore } from '../lib/store';
 import { auth } from '../services/auth';
 import type { User } from '../types/protocol';
 
+const th = 'px-2 py-1.5 text-[13px] tracking-[.04em] text-muted uppercase';
+const placeColumn = 'w-[2.5em] text-center font-extrabold';
+
 function LeaderRow({ place, row, isMe }: { place: number; row: User; isMe: boolean }) {
+  const td = cx('border-t-2 border-field px-2 py-[9px]', isMe && 'bg-[#ffe9a8]');
   return (
-    <tr className={isMe ? 'me' : undefined}>
-      <td>{place}</td>
-      <td>{row.name}</td>
-      <td>{row.rating}</td>
-      <td>
+    <tr>
+      <td className={cx(td, placeColumn, place === 1 && 'text-[#c08a00]')}>{place}</td>
+      <td className={td}>{row.name}</td>
+      <td className={cx(td, 'font-extrabold')}>{row.rating}</td>
+      <td className={td}>
         {row.wins} / {row.losses}
       </td>
     </tr>
@@ -41,15 +47,15 @@ export default function LeadersScreen() {
     <Screen>
       <Card size="wide">
         <BackLink />
-        <h2>{t('leaders')}</h2>
-        <div className="table-wrap">
-          <table>
+        <Title>{t('leaders')}</Title>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-[16px]">
             <thead>
               <tr>
-                <th>#</th>
-                <th>{t('player')}</th>
-                <th>{t('rating')}</th>
-                <th>{t('winsLosses')}</th>
+                <th className={cx(th, placeColumn)}>#</th>
+                <th className={cx(th, 'text-left')}>{t('player')}</th>
+                <th className={cx(th, 'text-left')}>{t('rating')}</th>
+                <th className={cx(th, 'text-left')}>{t('winsLosses')}</th>
               </tr>
             </thead>
             <tbody>
@@ -59,7 +65,11 @@ export default function LeadersScreen() {
             </tbody>
           </table>
         </div>
-        {(failed || rows?.length === 0) && <p className="muted center">{t(failed ? 'serverError' : 'leadersEmpty')}</p>}
+        {(failed || rows?.length === 0) && (
+          <Text muted className="text-center">
+            {t(failed ? 'serverError' : 'leadersEmpty')}
+          </Text>
+        )}
       </Card>
     </Screen>
   );

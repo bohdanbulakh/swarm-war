@@ -1,7 +1,9 @@
 import BackLink from '../../components/BackLink';
+import Button from '../../components/Button';
 import Card from '../../components/Card';
 import PlayerCard from '../../components/PlayerCard';
 import Screen from '../../components/Screen';
+import { ErrorText, Stack, Title } from '../../components/Text';
 import { useT } from '../../i18n/i18n';
 import { useStore } from '../../lib/store';
 import { auth } from '../../services/auth';
@@ -29,24 +31,20 @@ export default function OnlineScreen() {
     <Screen>
       <Card size="narrow">
         <BackLink />
-        <h2>{t('playOnline')}</h2>
+        <Title>{t('playOnline')}</Title>
         {user && <PlayerCard user={user} />}
-        <div className="stack">
-          <button type="button" className="button primary big" onClick={findRandom}>
+        <Stack>
+          <Button variant="primary" size="big" onClick={findRandom}>
             <span>{t('random')}</span>
             <small>{t('randomHint')}</small>
-          </button>
-          <button type="button" className="button big" onClick={createRoom}>
+          </Button>
+          <Button size="big" onClick={createRoom}>
             <span>{t('friend')}</span>
             <small>{t('friendHint')}</small>
-          </button>
-        </div>
+          </Button>
+        </Stack>
         <JoinRoomForm />
-        {error && (
-          <p className="error" role="alert">
-            {t(error)}
-          </p>
-        )}
+        {error && <ErrorText>{t(error)}</ErrorText>}
       </Card>
     </Screen>
   );

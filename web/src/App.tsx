@@ -44,12 +44,11 @@ function useDocumentLanguage() {
   }, [lang]);
 }
 
-/** In a game the site's screens step aside; in a room the game loads hidden behind the lobby card. */
-function useBodyState(inGame: boolean, gameBehind: boolean) {
+/** In a game the page does not scroll. */
+function useNoScroll(inGame: boolean) {
   useEffect(() => {
-    document.body.classList.toggle('in-game', inGame);
-    document.body.classList.toggle('game-behind', gameBehind);
-  }, [inGame, gameBehind]);
+    document.body.classList.toggle('overflow-hidden', inGame);
+  }, [inGame]);
 }
 
 export default function App() {
@@ -60,12 +59,13 @@ export default function App() {
   const inGame = name === 'bot' || inBattle;
 
   useDocumentLanguage();
-  useBodyState(inGame, inRoom && !inBattle);
+  useNoScroll(inGame);
 
   return (
     <>
-      <GameFrame />
-      <main className="screens">
+      <GameFrame behind={inRoom && !inBattle} />
+      {/* in a game the site's screens step aside */}
+      <main className="grid min-h-dvh place-items-center px-3.5 py-6" hidden={inGame}>
         {/* a new key per screen replays the screen's entrance */}
         <CurrentScreen key={name === 'register' ? 'login' : name} name={name} />
       </main>

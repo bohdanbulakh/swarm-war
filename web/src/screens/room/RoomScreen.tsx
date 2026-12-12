@@ -1,5 +1,7 @@
+import Button from '../../components/Button';
 import Card from '../../components/Card';
 import Screen from '../../components/Screen';
+import { Title } from '../../components/Text';
 import { useT, type TextKey, type Translate } from '../../i18n/i18n';
 import { useStore } from '../../lib/store';
 import { game } from '../../services/game';
@@ -31,10 +33,10 @@ export default function RoomScreen() {
     return (
       <Screen>
         <Card size="narrow">
-          <h2>…</h2>
-          <button type="button" className="button full-width" onClick={leaveRoom}>
+          <Title>…</Title>
+          <Button fullWidth onClick={leaveRoom}>
             {t('leave')}
-          </button>
+          </Button>
         </Card>
       </Screen>
     );
@@ -47,23 +49,24 @@ export default function RoomScreen() {
   return (
     <Screen>
       <Card size="narrow">
-        <h2>{t(roomTitle(room))}</h2>
+        <Title>{t(roomTitle(room))}</Title>
         {showInvite && <InvitePanel code={room.code} />}
         <PlayerList room={room} />
-        <p className="muted center" aria-live="polite">
+        <p className="mb-3.5 text-center leading-[1.45] text-muted" aria-live="polite">
           {roomStatus(t, me, other, gameState)}
         </p>
-        <button
-          type="button"
-          className={me?.ready ? 'button primary big full-width ready' : 'button primary big full-width'}
+        <Button
+          variant={me?.ready ? 'ready' : 'primary'}
+          size="big"
+          fullWidth
           disabled={!other || !gameState.loaded || room.state === 'playing'}
           onClick={toggleReady}
         >
           {me?.ready ? t('cancelStart') : t('start')}
-        </button>
-        <button type="button" className="button full-width spaced" onClick={leaveRoom}>
+        </Button>
+        <Button fullWidth className="mt-2.5" onClick={leaveRoom}>
           {t('leave')}
-        </button>
+        </Button>
       </Card>
     </Screen>
   );

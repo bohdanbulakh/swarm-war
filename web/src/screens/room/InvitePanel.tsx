@@ -1,8 +1,12 @@
 import { useRef } from 'react';
+import Button from '../../components/Button';
+import TextInput from '../../components/TextInput';
 import { useT } from '../../i18n/i18n';
 import { showToast } from '../../services/toast';
 
 // On phones the system share sheet; elsewhere the link is copied
+const text = 'mb-2 text-[15px] leading-[1.45] text-muted';
+
 const canShare = () => Boolean(navigator.share) && matchMedia('(pointer: coarse)').matches;
 
 /** The link and code of a friend's room, while the friend has not come in yet. */
@@ -29,15 +33,15 @@ export default function InvitePanel({ code }: { code: string }) {
   }
 
   return (
-    <div className="invite">
-      <p className="muted">{t('inviteHint')}</p>
-      <div className="invite-row">
-        <input ref={input} value={link} readOnly onFocus={(event) => event.target.select()} />
-        <button type="button" className="button small" onClick={share}>
+    <div className="mb-3.5 rounded-2xl bg-field p-3.5">
+      <p className={text}>{t('inviteHint')}</p>
+      <div className="grid grid-cols-[1fr_auto] gap-2">
+        <TextInput ref={input} size="small" value={link} readOnly onFocus={(event) => event.target.select()} />
+        <Button size="small" onClick={share}>
           {canShare() ? t('share') : t('copy')}
-        </button>
+        </Button>
       </div>
-      <p className="muted small-text">
+      <p className={text}>
         {t('code')}: <b>{code}</b>
       </p>
     </div>
