@@ -44,7 +44,7 @@ Level names and hints are stored in the level files: `name` and `hint` in Ukrain
 | `Assets/Tests/EditMode/` | Unit tests of the logic (Window -> General -> Test Runner); `SharedScenarioTests` checks the rules against the server's |
 | `Assets/Editor/` | Automatic creation of the main scene and the WebGL build |
 | `Assets/WebGLTemplates/SwarmWar/` | The game's web page: loading screen and the bridge to the site |
-| `web/` | The site: home page, sign-in, leaderboard, online rooms (React + TypeScript + Vite: `src/services/` for the connection, the game frame and routes, `src/screens/` and `src/components/` for the UI) |
+| `web/` | The site: home page, sign-in, leaderboard, online rooms (React + TypeScript + Vite + Tailwind CSS: `src/services/` for the connection, the game frame and routes, `src/screens/` and `src/components/` for the UI) |
 | `server/` | The game server (NestJS, Drizzle ORM, PostgreSQL): accounts, leaderboard, matchmaking and the battles themselves |
 
 ## Level format

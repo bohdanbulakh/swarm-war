@@ -1,7 +1,7 @@
 import { useT, type TextKey } from '../../i18n/i18n';
 import type { Room, RoomPlayer } from '../../types/protocol';
 
-const COLORS = ['var(--player1)', 'var(--player2)'];
+const COLORS = ['var(--color-player1)', 'var(--color-player2)'];
 
 function playerState(player: RoomPlayer): TextKey {
   if (!player.connected) return 'away';

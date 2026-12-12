@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 
 // In development the game server (server/, `npm run dev`) answers /api and /ws, and /game/ can come from a
@@ -7,7 +8,7 @@ const api = process.env.API_URL ?? 'http://localhost:3000';
 const game = process.env.GAME_URL ?? 'http://localhost:8080';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     proxy: {
       '/api': api,
