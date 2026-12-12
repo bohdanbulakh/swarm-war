@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SwarmWar.Game
 {
     /// <summary>
-    /// The link to the site the game is embedded in (web/src/services/bridge.js): the page address tells the mode, and messages go
+    /// The link to the site the game is embedded in (web/src/services/bridge.ts): the page address tells the mode, and messages go
     /// to the page through Assets/Plugins/WebGL/SwarmBridge.jslib. Messages from the page arrive in
     /// <see cref="GameView.OnBridgeMessage"/>. Outside a browser the game is never embedded and Post does nothing.
     /// </summary>

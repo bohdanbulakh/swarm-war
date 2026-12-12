@@ -58,7 +58,7 @@
     </div>
     <script src="Build/{{{ LOADER_FILENAME }}}"></script>
     <script>
-      // Inside the site (web/src/services/bridge.js) the game runs in a frame: it reports its loading to the site, and the site passes
+      // Inside the site (web/src/services/bridge.ts) the game runs in a frame: it reports its loading to the site, and the site passes
       // in the online battle. The game's own messages go out through Assets/Plugins/WebGL/SwarmBridge.jslib.
       var params = new URLSearchParams(location.search);
       var embedded = window.parent !== window && params.get("embed") === "1";
