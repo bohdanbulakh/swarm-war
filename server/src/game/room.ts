@@ -10,6 +10,8 @@ export const TICK_SECONDS = 0.05; // the battle runs in fixed steps of 50 ms
 const SNAPSHOT_EVERY_TICKS = 2; // players get the state 10 times a second
 export const TIME_LIMIT_SECONDS = 10 * 60; // then the side with more bees wins
 export const RECONNECT_SECONDS = 30; // how long a dropped player's side waits in a battle
+export const LOBBY_RECONNECT_SECONDS = 120; // how long a dropped player's seat waits outside a battle (a reload, a switch to a messenger)
+export const QUEUE_START_SECONDS = 60; // a random pair must start its first battle within this, or the room closes
 
 /** A signed-in player with an open connection. */
 export interface Client {
@@ -55,9 +57,10 @@ export interface RoomHooks {
  * cannot farm points.
  */
 export class Room {
-  state = RoomState.Lobby;
+  state = RoomState.LOBBY;
   private readonly seats: (Seat | null)[] = [null, null];
   private countdownTimer?: NodeJS.Timeout;
+  private startTimer?: NodeJS.Timeout;
   private tickTimer?: NodeJS.Timeout;
   private sim?: SwarmSim;
   private map?: PvpMap;
@@ -93,14 +96,18 @@ export class Room {
     if (free < 0) return false;
     this.seats[free] = { client, loaded: false, ready: false, connected: true };
     this.broadcastRoom();
+    // Someone the queue paired with us might never load the game or press "Start": the pair must not wait forever.
+    if (this.fromQueue && this.isFull && !this.ratedBattlePlayed) {
+      this.startTimer = setTimeout(() => this.closeUnstarted(), QUEUE_START_SECONDS * 1000);
+    }
     return true;
   }
 
-  /** The player leaves for good (a button, another room, or a dropped connection outside a battle). */
+  /** The player leaves for good (a button, another room, or a connection that did not come back in time). */
   leave(userId: number): void {
     const index = this.seatIndex(userId);
     if (index < 0) return;
-    if (this.state === RoomState.Playing) this.end(this.otherSide(index), EndReason.Left);
+    if (this.state === RoomState.PLAYING) this.end(this.otherSide(index), EndReason.LEFT);
     clearTimeout(this.seats[index]!.dropTimer);
     this.seats[index] = null;
     this.cancelCountdown();
@@ -108,7 +115,7 @@ export class Room {
     const other = this.seats[1 - index];
     // A random pair is over when one of them leaves; a link room keeps waiting for someone with the link.
     if (this.fromQueue && other) {
-      other.client.send('roomClosed', { reason: RoomClosedReason.OpponentLeft });
+      other.client.send('roomClosed', { reason: RoomClosedReason.OPPONENT_LEFT });
       this.seats[1 - index] = null;
     }
     if (this.isEmpty) {
@@ -117,15 +124,22 @@ export class Room {
     } else this.broadcastRoom();
   }
 
-  /** The connection dropped. In a battle the side waits for the player to come back; elsewhere they leave. */
+  /**
+   * The connection dropped: the seat waits for the player to come back, then they leave. Outside a battle the wait is
+   * longer, and the player starts over: their game loads again and they press "Start" again.
+   */
   disconnect(userId: number): void {
     const index = this.seatIndex(userId);
     if (index < 0) return;
-    if (this.state !== RoomState.Playing) return this.leave(userId);
-
     const seat = this.seats[index]!;
     seat.connected = false;
-    seat.dropTimer = setTimeout(() => this.leave(userId), RECONNECT_SECONDS * 1000);
+    const inBattle = this.state === RoomState.PLAYING;
+    if (!inBattle) {
+      seat.loaded = false;
+      seat.ready = false;
+      this.cancelCountdown();
+    }
+    seat.dropTimer = setTimeout(() => this.leave(userId), (inBattle ? RECONNECT_SECONDS : LOBBY_RECONNECT_SECONDS) * 1000);
     this.broadcastRoom();
   }
 
@@ -140,7 +154,7 @@ export class Room {
     seat.client = client;
     seat.connected = true;
     this.broadcastRoom();
-    if (this.state === RoomState.Playing) this.sendStart(index);
+    if (this.state === RoomState.PLAYING) this.sendStart(index);
   }
 
   setLoaded(userId: number): void {
@@ -153,7 +167,7 @@ export class Room {
 
   setReady(userId: number, ready: boolean): void {
     const seat = this.seats[this.seatIndex(userId)];
-    if (!seat || this.state === RoomState.Playing || seat.ready === ready) return;
+    if (!seat || this.state === RoomState.PLAYING || seat.ready === ready) return;
     seat.ready = ready;
     if (!ready) this.cancelCountdown();
     this.broadcastRoom();
@@ -162,27 +176,28 @@ export class Room {
 
   action(userId: number, action: Action): void {
     const index = this.seatIndex(userId);
-    if (index < 0 || this.state !== RoomState.Playing || !this.sim) return;
+    if (index < 0 || this.state !== RoomState.PLAYING || !this.sim) return;
     const side = index + 1;
-    if (action.kind === ActionKind.Route) this.sim.toggleRoute(side, action.from, action.to);
+    if (action.kind === ActionKind.ROUTE) this.sim.toggleRoute(side, action.from, action.to);
     else this.sim.upgrade(side, action.node);
   }
 
   surrender(userId: number): void {
     const index = this.seatIndex(userId);
-    if (index >= 0 && this.state === RoomState.Playing) this.end(this.otherSide(index), EndReason.Surrender);
+    if (index >= 0 && this.state === RoomState.PLAYING) this.end(this.otherSide(index), EndReason.SURRENDER);
   }
 
   dispose(): void {
     this.cancelCountdown();
+    clearTimeout(this.startTimer);
     clearInterval(this.tickTimer);
     for (const seat of this.seats) clearTimeout(seat?.dropTimer);
   }
 
   // ---------- the course of a battle ----------
   private tryCountdown(): void {
-    if (this.state !== RoomState.Lobby || !this.seats.every((seat) => seat?.connected && seat.loaded && seat.ready)) return;
-    this.state = RoomState.Countdown;
+    if (this.state !== RoomState.LOBBY || !this.seats.every((seat) => seat?.connected && seat.loaded && seat.ready)) return;
+    this.state = RoomState.COUNTDOWN;
     this.map = this.hooks.pickMap();
     this.seats.forEach((seat, index) => seat!.client.send('countdown', { seconds: COUNTDOWN_SECONDS, map: this.mapInfo(), you: index + 1 }));
     this.broadcastRoom();
@@ -190,14 +205,15 @@ export class Room {
   }
 
   private cancelCountdown(): void {
-    if (this.state !== RoomState.Countdown) return;
+    if (this.state !== RoomState.COUNTDOWN) return;
     clearTimeout(this.countdownTimer);
-    this.state = RoomState.Lobby;
+    this.state = RoomState.LOBBY;
     this.broadcast('countdownCancelled', {});
   }
 
   private start(): void {
-    this.state = RoomState.Playing;
+    clearTimeout(this.startTimer);
+    this.state = RoomState.PLAYING;
     this.sim = new SwarmSim(this.map!.level, this.hooks.balance, Math.floor(Math.random() * 2 ** 31));
     this.ticks = 0;
     this.seats.forEach((_, index) => this.sendStart(index));
@@ -209,16 +225,16 @@ export class Room {
     const sim = this.sim!;
     sim.update(TICK_SECONDS);
     this.ticks++;
-    if (sim.isOver) return this.end(sim.winner as 0 | 1 | 2, EndReason.Conquest);
+    if (sim.isOver) return this.end(sim.winner as 0 | 1 | 2, EndReason.CONQUEST);
     if (sim.time >= TIME_LIMIT_SECONDS) {
       const difference = sim.strength(1) - sim.strength(2);
-      return this.end(difference > 0 ? 1 : difference < 0 ? 2 : 0, EndReason.Time);
+      return this.end(difference > 0 ? 1 : difference < 0 ? 2 : 0, EndReason.TIME);
     }
     if (this.ticks % SNAPSHOT_EVERY_TICKS === 0) this.broadcast('snapshot', takeSnapshot(sim));
   }
 
   private end(winner: 0 | 1 | 2, reason: EndReason): void {
-    if (this.state !== RoomState.Playing) return;
+    if (this.state !== RoomState.PLAYING) return;
     clearInterval(this.tickTimer);
     const sim = this.sim!;
     sim.finish(winner);
@@ -237,12 +253,21 @@ export class Room {
     });
     players.forEach((player, index) => (player.rating = after[index]));
 
-    this.state = RoomState.Lobby;
+    this.state = RoomState.LOBBY;
     for (const seat of this.seats) seat!.ready = false;
     const ratings = players.map((_, index) => ({ side: index + 1, before: before[index], after: after[index] }));
     this.seats.forEach((seat, index) => seat!.client.send('end', { winner, reason, you: index + 1, rated, ratings, snapshot: takeSnapshot(sim) }));
     this.sim = undefined;
     this.broadcastRoom();
+  }
+
+  /** The random pair never started its first battle: both seats are given up, as if both had left. */
+  private closeUnstarted(): void {
+    if (this.state === RoomState.PLAYING || this.ratedBattlePlayed) return;
+    this.dispose(); // before the seats are emptied: it stops their reconnect timers
+    for (const seat of this.seats) if (seat?.connected) seat.client.send('roomClosed', { reason: RoomClosedReason.START_TIMEOUT });
+    this.seats.fill(null);
+    this.hooks.closed(this);
   }
 
   // ---------- messages ----------

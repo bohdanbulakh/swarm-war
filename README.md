@@ -83,7 +83,7 @@ The server decides online battles, so they cannot be faked: `server/src/sim/swar
 | `GET /api/leaderboard` | Players with at least one rated battle, best first (Elo, from 1000) |
 | `WS /ws` | `{ event, data }` messages, the first one `auth`; the rest are listed in `server/src/game/protocol.ts` |
 
-A dropped player has 30 seconds to come back (a reload included) before the battle goes to the other side; a battle that lasts 10 minutes goes to the side with more bees.
+A dropped player has 30 seconds to come back (a reload included) before the battle goes to the other side, and 2 minutes outside a battle before their seat in the room is given up; a battle that lasts 10 minutes goes to the side with more bees. A random pair that has not started its first battle within a minute (someone never loaded the game or pressed "Start") is closed for both, and they can queue again.
 
 Local development of the server (Node 24, Docker for the database):
 
