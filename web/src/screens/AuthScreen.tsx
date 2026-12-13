@@ -7,9 +7,9 @@ import { ErrorText } from '../components/Text';
 import TextInput from '../components/TextInput';
 import { isTextKey, useT, type TextKey } from '../i18n/i18n';
 import { signIn, type AuthMode } from '../services/auth';
-import { go } from '../services/router';
+import { go, Page } from '../services/router';
 
-const MODES: AuthMode[] = ['login', 'register'];
+const MODES: AuthMode[] = [Page.Login, Page.Register];
 const label = 'grid gap-1.5 text-[15px] font-bold';
 
 /** Sign in or sign up; mode is the route: login | register. */
@@ -20,7 +20,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<TextKey | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const hint = mode === 'register' ? t('nameHint') : sessionStorage.getItem('afterLogin') ? t('signInToPlay') : '';
+  const hint = mode === Page.Register ? t('nameHint') : sessionStorage.getItem('afterLogin') ? t('signInToPlay') : '';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,7 +80,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            autoComplete={mode === Page.Login ? 'current-password' : 'new-password'}
             required
             minLength={6}
             maxLength={100}
@@ -89,7 +89,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
         {hint && <p className="m-0 text-[14px] leading-[1.45] text-muted">{hint}</p>}
         {error && <ErrorText>{t(error)}</ErrorText>}
         <Button variant="primary" type="submit" disabled={busy}>
-          {t(mode === 'login' ? 'signIn' : 'signUp')}
+          {t(mode === Page.Login ? 'signIn' : 'signUp')}
         </Button>
       </Card>
     </Screen>

@@ -1,8 +1,19 @@
 // Level and balance format, the same JSON the game reads (Assets/Scripts/Core/Data.cs).
 // Coordinates are in 960x600 layout pixels, Y axis down.
 
+export enum NodeKind {
+  Hive = 'hive',
+  Guard = 'guard', // shoots the nearest enemy bee in range
+  Flower = 'flower', // a flower bed: bees bring honey from it
+}
+
+export enum WeatherType {
+  Rain = 'rain',
+  Wind = 'wind',
+}
+
 export interface NodeData {
-  kind?: 'hive' | 'guard' | 'flower';
+  kind?: NodeKind;
   x: number;
   y: number;
   owner?: number; // 0 neutral, 1 and 2 the players
@@ -27,7 +38,7 @@ export interface WebData {
 export interface WeatherData {
   start: number;
   duration: number;
-  type: 'rain' | 'wind';
+  type: WeatherType;
   windX?: number;
   windY?: number;
 }
@@ -90,7 +101,7 @@ export interface Link {
 }
 
 export interface SimNode {
-  kind: 'hive' | 'guard' | 'flower';
+  kind: NodeKind;
   x: number;
   y: number;
   count: number;
@@ -113,12 +124,14 @@ export interface Unit {
   dead: boolean;
 }
 
-export type ActionResult =
-  | 'ok'
-  | 'removed'
-  | 'blocked'
-  | 'flowerDepleted'
-  | 'maxLevel'
-  | 'notEnoughHoney'
-  | 'invalid'
-  | 'maxRoutesReached';
+/** What came of a player's action (the same names as the game's ActionResult). */
+export enum ActionResult {
+  Ok = 'ok',
+  Removed = 'removed',
+  Blocked = 'blocked',
+  FlowerDepleted = 'flowerDepleted',
+  MaxLevel = 'maxLevel',
+  NotEnoughHoney = 'notEnoughHoney',
+  Invalid = 'invalid',
+  MaxRoutesReached = 'maxRoutesReached',
+}

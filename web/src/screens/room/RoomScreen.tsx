@@ -8,7 +8,7 @@ import { game } from '../../services/game';
 import { leaveRoom, online, toggleReady } from '../../services/online';
 import InvitePanel from './InvitePanel';
 import PlayerList from './PlayerList';
-import type { Room, RoomPlayer } from '../../types/protocol';
+import { RoomState, type Room, type RoomPlayer } from '../../types/protocol';
 
 function roomTitle(room: Room): TextKey {
   if (room.rated) return 'roomRated';
@@ -59,7 +59,7 @@ export default function RoomScreen() {
           variant={me?.ready ? 'ready' : 'primary'}
           size="big"
           fullWidth
-          disabled={!other || !gameState.loaded || room.state === 'playing'}
+          disabled={!other || !gameState.loaded || room.state === RoomState.Playing}
           onClick={toggleReady}
         >
           {me?.ready ? t('cancelStart') : t('start')}

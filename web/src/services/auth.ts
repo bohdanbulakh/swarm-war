@@ -1,6 +1,7 @@
 import { api } from '../lib/api';
 import { createStore } from '../lib/store';
 import type { Session, User } from '../types/protocol';
+import type { Page } from './router';
 
 /** The account: the token is kept between visits, the user is loaded from the server. */
 export const auth = createStore<{ token: string | null; user: User | null }>({
@@ -32,7 +33,7 @@ export async function loadUser(): Promise<void> {
   }
 }
 
-export type AuthMode = 'login' | 'register';
+export type AuthMode = Page.Login | Page.Register;
 
 export async function signIn(mode: AuthMode, name: string, password: string): Promise<void> {
   saveSession(await api<Session>(`/auth/${mode}`, { method: 'POST', body: JSON.stringify({ name, password }) }));

@@ -3,6 +3,7 @@ import { type OnGatewayConnection, type OnGatewayDisconnect, SubscribeMessage, W
 import type { WebSocket } from 'ws';
 import type { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
+import { ErrorCode } from '../error-code';
 import { UsersService } from '../users/users.service';
 import { LobbyService } from './lobby.service';
 import { actionMessage, authMessage, joinMessage, readyMessage } from './protocol';
@@ -64,7 +65,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     const userId = await this.auth.verifyToken(message.data.token);
     const user = userId === null ? undefined : await this.users.findById(userId);
     if (!user || socket.readyState !== socket.OPEN) {
-      this.send(socket, 'error', { code: 'unauthorized' });
+      this.send(socket, 'error', { code: ErrorCode.Unauthorized });
       return socket.close(4001, 'unauthorized');
     }
     clearTimeout(connection.authTimer);
@@ -73,7 +74,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     const previous = this.byUser.get(user.id);
     if (previous) {
       previous.replaced = true;
-      this.send(previous.socket, 'error', { code: 'replaced' });
+      this.send(previous.socket, 'error', { code: ErrorCode.Replaced });
       previous.socket.close(4002, 'replaced');
       this.lobby.leaveQueue(user.id);
     }
@@ -105,7 +106,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
   onJoinRoom(socket: WebSocket, data: unknown) {
     this.withClient(socket, (client) => {
       const message = joinMessage.safeParse(data);
-      if (!message.success) return client.send('error', { code: 'roomNotFound' });
+      if (!message.success) return client.send('error', { code: ErrorCode.RoomNotFound });
       this.lobby.joinRoom(client, message.data.code);
     });
   }
@@ -139,7 +140,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
   private withClient(socket: WebSocket, handle: (client: Client) => void) {
     const client = this.connections.get(socket)?.client;
     if (client) handle(client);
-    else this.send(socket, 'error', { code: 'unauthorized' });
+    else this.send(socket, 'error', { code: ErrorCode.Unauthorized });
   }
 
   private withMessage<T>(socket: WebSocket, data: unknown, schema: z.ZodType<T>, handle: (client: Client, message: T) => void) {

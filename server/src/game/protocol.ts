@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ActionKind } from './enums';
 
 // Messages between the browser and the server over the WebSocket at /ws, as {"event": ..., "data": ...}.
 // Browser -> server: the schemas below. Server -> browser: room, queued, countdown, countdownCancelled, start,
@@ -11,8 +12,8 @@ export const joinMessage = z.object({ code: z.string().trim().toUpperCase().rege
 export const readyMessage = z.object({ ready: z.boolean() });
 
 export const actionMessage = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('route'), from: nodeIndex, to: nodeIndex }), // lays a route, or cancels it if there is one
-  z.object({ kind: z.literal('upgrade'), node: nodeIndex }),
+  z.object({ kind: z.literal(ActionKind.Route), from: nodeIndex, to: nodeIndex }), // lays a route, or cancels it if there is one
+  z.object({ kind: z.literal(ActionKind.Upgrade), node: nodeIndex }),
 ]);
 
 export type Action = z.infer<typeof actionMessage>;

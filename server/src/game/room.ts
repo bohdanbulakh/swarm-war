@@ -2,6 +2,7 @@ import type { PvpMap } from '../sim/maps';
 import { takeSnapshot } from '../sim/snapshot';
 import { SwarmSim } from '../sim/swarm-sim';
 import type { Balance } from '../sim/types';
+import { ActionKind, EndReason, RoomClosedReason, RoomState } from './enums';
 import type { Action } from './protocol';
 
 export const COUNTDOWN_SECONDS = 3;
@@ -26,7 +27,6 @@ interface Seat {
   dropTimer?: NodeJS.Timeout;
 }
 
-export type EndReason = 'conquest' | 'time' | 'surrender' | 'left';
 
 export interface BattleResult {
   room: Room;
@@ -47,7 +47,6 @@ export interface RoomHooks {
   closed(room: Room): void;
 }
 
-export type RoomState = 'lobby' | 'countdown' | 'playing';
 
 /**
  * Two seats and what happens between them: waiting for the second player, both pressing "Start", the countdown,
@@ -56,7 +55,7 @@ export type RoomState = 'lobby' | 'countdown' | 'playing';
  * cannot farm points.
  */
 export class Room {
-  state: RoomState = 'lobby';
+  state = RoomState.Lobby;
   private readonly seats: (Seat | null)[] = [null, null];
   private countdownTimer?: NodeJS.Timeout;
   private tickTimer?: NodeJS.Timeout;
@@ -101,7 +100,7 @@ export class Room {
   leave(userId: number): void {
     const index = this.seatIndex(userId);
     if (index < 0) return;
-    if (this.state === 'playing') this.end(this.otherSide(index), 'left');
+    if (this.state === RoomState.Playing) this.end(this.otherSide(index), EndReason.Left);
     clearTimeout(this.seats[index]!.dropTimer);
     this.seats[index] = null;
     this.cancelCountdown();
@@ -109,7 +108,7 @@ export class Room {
     const other = this.seats[1 - index];
     // A random pair is over when one of them leaves; a link room keeps waiting for someone with the link.
     if (this.fromQueue && other) {
-      other.client.send('roomClosed', { reason: 'opponentLeft' });
+      other.client.send('roomClosed', { reason: RoomClosedReason.OpponentLeft });
       this.seats[1 - index] = null;
     }
     if (this.isEmpty) {
@@ -122,7 +121,7 @@ export class Room {
   disconnect(userId: number): void {
     const index = this.seatIndex(userId);
     if (index < 0) return;
-    if (this.state !== 'playing') return this.leave(userId);
+    if (this.state !== RoomState.Playing) return this.leave(userId);
 
     const seat = this.seats[index]!;
     seat.connected = false;
@@ -141,7 +140,7 @@ export class Room {
     seat.client = client;
     seat.connected = true;
     this.broadcastRoom();
-    if (this.state === 'playing') this.sendStart(index);
+    if (this.state === RoomState.Playing) this.sendStart(index);
   }
 
   setLoaded(userId: number): void {
@@ -154,7 +153,7 @@ export class Room {
 
   setReady(userId: number, ready: boolean): void {
     const seat = this.seats[this.seatIndex(userId)];
-    if (!seat || this.state === 'playing' || seat.ready === ready) return;
+    if (!seat || this.state === RoomState.Playing || seat.ready === ready) return;
     seat.ready = ready;
     if (!ready) this.cancelCountdown();
     this.broadcastRoom();
@@ -163,15 +162,15 @@ export class Room {
 
   action(userId: number, action: Action): void {
     const index = this.seatIndex(userId);
-    if (index < 0 || this.state !== 'playing' || !this.sim) return;
+    if (index < 0 || this.state !== RoomState.Playing || !this.sim) return;
     const side = index + 1;
-    if (action.kind === 'route') this.sim.toggleRoute(side, action.from, action.to);
+    if (action.kind === ActionKind.Route) this.sim.toggleRoute(side, action.from, action.to);
     else this.sim.upgrade(side, action.node);
   }
 
   surrender(userId: number): void {
     const index = this.seatIndex(userId);
-    if (index >= 0 && this.state === 'playing') this.end(this.otherSide(index), 'surrender');
+    if (index >= 0 && this.state === RoomState.Playing) this.end(this.otherSide(index), EndReason.Surrender);
   }
 
   dispose(): void {
@@ -182,8 +181,8 @@ export class Room {
 
   // ---------- the course of a battle ----------
   private tryCountdown(): void {
-    if (this.state !== 'lobby' || !this.seats.every((seat) => seat?.connected && seat.loaded && seat.ready)) return;
-    this.state = 'countdown';
+    if (this.state !== RoomState.Lobby || !this.seats.every((seat) => seat?.connected && seat.loaded && seat.ready)) return;
+    this.state = RoomState.Countdown;
     this.map = this.hooks.pickMap();
     this.seats.forEach((seat, index) => seat!.client.send('countdown', { seconds: COUNTDOWN_SECONDS, map: this.mapInfo(), you: index + 1 }));
     this.broadcastRoom();
@@ -191,14 +190,14 @@ export class Room {
   }
 
   private cancelCountdown(): void {
-    if (this.state !== 'countdown') return;
+    if (this.state !== RoomState.Countdown) return;
     clearTimeout(this.countdownTimer);
-    this.state = 'lobby';
+    this.state = RoomState.Lobby;
     this.broadcast('countdownCancelled', {});
   }
 
   private start(): void {
-    this.state = 'playing';
+    this.state = RoomState.Playing;
     this.sim = new SwarmSim(this.map!.level, this.hooks.balance, Math.floor(Math.random() * 2 ** 31));
     this.ticks = 0;
     this.seats.forEach((_, index) => this.sendStart(index));
@@ -210,16 +209,16 @@ export class Room {
     const sim = this.sim!;
     sim.update(TICK_SECONDS);
     this.ticks++;
-    if (sim.isOver) return this.end(sim.winner as 0 | 1 | 2, 'conquest');
+    if (sim.isOver) return this.end(sim.winner as 0 | 1 | 2, EndReason.Conquest);
     if (sim.time >= TIME_LIMIT_SECONDS) {
       const difference = sim.strength(1) - sim.strength(2);
-      return this.end(difference > 0 ? 1 : difference < 0 ? 2 : 0, 'time');
+      return this.end(difference > 0 ? 1 : difference < 0 ? 2 : 0, EndReason.Time);
     }
     if (this.ticks % SNAPSHOT_EVERY_TICKS === 0) this.broadcast('snapshot', takeSnapshot(sim));
   }
 
   private end(winner: 0 | 1 | 2, reason: EndReason): void {
-    if (this.state !== 'playing') return;
+    if (this.state !== RoomState.Playing) return;
     clearInterval(this.tickTimer);
     const sim = this.sim!;
     sim.finish(winner);
@@ -238,7 +237,7 @@ export class Room {
     });
     players.forEach((player, index) => (player.rating = after[index]));
 
-    this.state = 'lobby';
+    this.state = RoomState.Lobby;
     for (const seat of this.seats) seat!.ready = false;
     const ratings = players.map((_, index) => ({ side: index + 1, before: before[index], after: after[index] }));
     this.seats.forEach((seat, index) => seat!.client.send('end', { winner, reason, you: index + 1, rated, ratings, snapshot: takeSnapshot(sim) }));

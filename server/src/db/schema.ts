@@ -1,4 +1,7 @@
-import { boolean, index, integer, pgTable, real, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, pgEnum, pgTable, real, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { EndReason } from '../game/enums';
+
+export const endReason = pgEnum('end_reason', EndReason);
 
 export const users = pgTable(
   'users',
@@ -25,8 +28,7 @@ export const matches = pgTable('matches', {
   player2Id: integer('player2_id').notNull().references(() => users.id),
   /** null for a draw */
   winnerId: integer('winner_id').references(() => users.id),
-  /** how it ended: conquest | time | surrender | left */
-  reason: text('reason').notNull(),
+  reason: endReason('reason').notNull(),
   duration: real('duration').notNull(),
   ratingChange: integer('rating_change').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

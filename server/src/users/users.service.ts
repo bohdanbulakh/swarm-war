@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { desc, eq, gt, or, sql } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module';
 import { matches, users, type User } from '../db/schema';
+import type { EndReason } from '../game/enums';
 
 export interface PublicUser {
   id: number;
@@ -18,7 +19,7 @@ export interface MatchRecord {
   player1Id: number;
   player2Id: number;
   winnerId: number | null;
-  reason: string;
+  reason: EndReason;
   duration: number;
   /** how much each player's rating moves, by user id (rated battles only); added to the stored rating, so a write
    * based on a stale in-memory rating cannot undo an earlier battle */

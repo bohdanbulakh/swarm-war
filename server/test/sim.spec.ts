@@ -6,6 +6,7 @@ import { takeSnapshot } from '../src/sim/snapshot';
 import { SwarmSim } from '../src/sim/swarm-sim';
 import { defaultBalance } from '../src/sim/types';
 import { runScenario, type Scenario } from './scenario-runner';
+import { NodeKind } from '../src/sim/types';
 
 // The same file is played by the game's C# rules in Assets/Tests/EditMode/SharedScenarioTests.cs.
 const scenarios: Scenario[] = JSON.parse(readFileSync(join(__dirname, 'fixtures/shared-scenarios.json'), 'utf8'));
@@ -29,7 +30,7 @@ describe('shared scenarios', () => {
 describe('SwarmSim', () => {
   const duel = () =>
     new SwarmSim(
-      { nodes: [{ kind: 'hive', x: 100, y: 300, owner: 1, count: 10 }, { kind: 'hive', x: 860, y: 300, owner: 2, count: 10 }] },
+      { nodes: [{ kind: NodeKind.Hive, x: 100, y: 300, owner: 1, count: 10 }, { kind: NodeKind.Hive, x: 860, y: 300, owner: 2, count: 10 }] },
       defaultBalance,
     );
 
@@ -73,7 +74,7 @@ describe('PvP maps', () => {
     it(`${map.id} is the same for both players`, () => {
       const nodes = map.level.nodes;
       for (const node of nodes) {
-        const twin = nodes.find((other) => other.x === 960 - node.x && other.y === node.y && (other.kind ?? 'hive') === (node.kind ?? 'hive'));
+        const twin = nodes.find((other) => other.x === 960 - node.x && other.y === node.y && (other.kind ?? NodeKind.Hive) === (node.kind ?? NodeKind.Hive));
         expect(twin, `${map.id}: no mirror of node at ${node.x},${node.y}`).toBeDefined();
         const owner = node.owner ?? 0;
         expect(twin!.owner ?? 0).toBe(owner === 1 ? 2 : owner === 2 ? 1 : owner);

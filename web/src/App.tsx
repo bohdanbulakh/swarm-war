@@ -8,7 +8,7 @@ import ResultOverlay from './game/ResultOverlay';
 import { language, translate } from './i18n/i18n';
 import { useStore } from './lib/store';
 import { online } from './services/online';
-import { route } from './services/router';
+import { Page, route } from './services/router';
 import AuthScreen from './screens/AuthScreen';
 import HomeScreen from './screens/HomeScreen';
 import LeadersScreen from './screens/LeadersScreen';
@@ -16,20 +16,20 @@ import OnlineScreen from './screens/online/OnlineScreen';
 import QueueScreen from './screens/QueueScreen';
 import RoomScreen from './screens/room/RoomScreen';
 
-function CurrentScreen({ name }: { name: string }) {
+function CurrentScreen({ name }: { name: Page }) {
   switch (name) {
-    case 'bot':
+    case Page.Bot:
       return null; // only the game
-    case 'login':
-    case 'register':
+    case Page.Login:
+    case Page.Register:
       return <AuthScreen mode={name} />;
-    case 'leaders':
+    case Page.Leaders:
       return <LeadersScreen />;
-    case 'online':
+    case Page.Online:
       return <OnlineScreen />;
-    case 'queue':
+    case Page.Queue:
       return <QueueScreen />;
-    case 'room':
+    case Page.Room:
       return <RoomScreen />;
     default:
       return <HomeScreen />;
@@ -54,9 +54,9 @@ function useNoScroll(inGame: boolean) {
 export default function App() {
   const { name } = useStore(route);
   const { room, battle, result, countdown } = useStore(online);
-  const inRoom = name === 'room';
+  const inRoom = name === Page.Room;
   const inBattle = inRoom && Boolean(battle || result);
-  const inGame = name === 'bot' || inBattle;
+  const inGame = name === Page.Bot || inBattle;
 
   useDocumentLanguage();
   useNoScroll(inGame);
@@ -67,10 +67,10 @@ export default function App() {
       {/* in a game the site's screens step aside */}
       <main className="grid min-h-dvh place-items-center px-3.5 py-6" hidden={inGame}>
         {/* a new key per screen replays the screen's entrance */}
-        <CurrentScreen key={name === 'register' ? 'login' : name} name={name} />
+        <CurrentScreen key={name === Page.Register ? Page.Login : name} name={name} />
       </main>
       {!inGame && <LanguageToggle />}
-      {name === 'bot' && <GameHomeButton />}
+      {name === Page.Bot && <GameHomeButton />}
       {inRoom && countdown && <CountdownOverlay key={countdown.id} seconds={countdown.seconds} names={countdown.names} />}
       {inRoom && result && <ResultOverlay result={result} room={room} />}
       <Toast />

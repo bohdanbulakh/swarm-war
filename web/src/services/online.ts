@@ -1,9 +1,9 @@
 import { t, type TextKey } from '../i18n/i18n';
 import { createStore } from '../lib/store';
-import type { Battle, BattleResult, ClientMessages, Room, ServerMessage, Snapshot } from '../types/protocol';
+import { ErrorCode, RoomState, type Battle, type BattleResult, type ClientMessages, type Room, type ServerMessage, type Snapshot } from '../types/protocol';
 import { auth, signOut, updateUser } from './auth';
-import { game, openGame, postToGame } from './game';
-import { go, route } from './router';
+import { game, GameCommand, GameMode, openGame, postToGame } from './game';
+import { go, Page, route } from './router';
 import { showToast } from './toast';
 
 /**
@@ -89,8 +89,8 @@ export const setOnlineError = (error: TextKey | null): void => online.set({ erro
 export function resumeInGame(): void {
   const { battle, result } = online.get();
   if (!battle || !snapshot) return;
-  postToGame('start', { map: battle.map, you: battle.you, snapshot });
-  if (result) postToGame('end', { snapshot: result.snapshot, winner: result.winner, you: result.you });
+  postToGame(GameCommand.Start, { map: battle.map, you: battle.you, snapshot });
+  if (result) postToGame(GameCommand.End, { snapshot: result.snapshot, winner: result.winner, you: result.you });
 }
 
 export function sendLoaded(): void {
@@ -108,13 +108,13 @@ export function toggleReady(): void {
 export function leaveRoom(): void {
   send('leave');
   online.set({ room: null, battle: null, result: null });
-  postToGame('reset');
+  postToGame(GameCommand.Reset);
   go('#/online', true);
 }
 
 export function rematch(): void {
   online.set({ result: null, battle: null });
-  postToGame('reset');
+  postToGame(GameCommand.Reset);
   send('ready', { ready: true });
 }
 
@@ -141,42 +141,42 @@ function handle(message: ServerMessage): void {
       if (state.room?.code !== data.code) loadedSent = false;
       const me = data.players[data.you - 1];
       if (me) updateUser({ rating: me.rating });
-      const battle = data.state === 'lobby' && state.battle && !state.result ? null : state.battle;
+      const battle = data.state === RoomState.Lobby && state.battle && !state.result ? null : state.battle;
       online.set({ room: data, battle });
       const current = route.get();
-      if (current.name !== 'room' || current.param !== data.code) go(`#/room/${data.code}`, true);
-      openGame('online');
+      if (current.name !== Page.Room || current.param !== data.code) go(`#/room/${data.code}`, true);
+      openGame(GameMode.Online);
       sendLoaded();
       break;
     }
     case 'countdown': {
       const data = message.data;
       online.set({ result: null, battle: { map: data.map, you: data.you } });
-      postToGame('prepare', { map: data.map, you: data.you });
+      postToGame(GameCommand.Prepare, { map: data.map, you: data.you });
       startCountdown(data.seconds);
       break;
     }
     case 'countdownCancelled':
       online.set({ battle: null });
       stopCountdown();
-      postToGame('reset');
+      postToGame(GameCommand.Reset);
       break;
     case 'start': {
       const data = message.data;
       stopCountdown();
       snapshot = data.snapshot;
       online.set({ result: null, battle: { map: data.map, you: data.you } });
-      postToGame('start', { map: data.map, you: data.you, snapshot: data.snapshot });
+      postToGame(GameCommand.Start, { map: data.map, you: data.you, snapshot: data.snapshot });
       break;
     }
     case 'snapshot':
       snapshot = message.data;
-      postToGame('snapshot', { snapshot: message.data });
+      postToGame(GameCommand.Snapshot, { snapshot: message.data });
       break;
     case 'end': {
       const data = message.data;
       online.set({ result: data });
-      postToGame('end', { snapshot: data.snapshot, winner: data.winner, you: data.you });
+      postToGame(GameCommand.End, { snapshot: data.snapshot, winner: data.winner, you: data.you });
       break;
     }
     case 'roomClosed':
@@ -186,11 +186,11 @@ function handle(message: ServerMessage): void {
       break;
     case 'error': {
       const { code } = message.data;
-      if (code === 'replaced') {
+      if (code === ErrorCode.Replaced) {
         wanted = false;
-        showToast(t('replaced'));
+        showToast(t(ErrorCode.Replaced));
         go('#/', true);
-      } else if (code === 'roomNotFound' || code === 'roomFull') {
+      } else if (code === ErrorCode.RoomNotFound || code === ErrorCode.RoomFull) {
         go('#/online', true);
         setOnlineError(code);
       }

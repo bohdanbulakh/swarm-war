@@ -2,6 +2,7 @@ import { hash, verify } from '@node-rs/argon2';
 import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { z } from 'zod';
+import { ErrorCode } from '../error-code';
 import { toPublic, UsersService, type PublicUser } from '../users/users.service';
 
 /** Letters of any alphabet, digits, _ and -, 3 to 20 of them. */
@@ -25,14 +26,14 @@ export class AuthService {
   async register(body: unknown): Promise<Session> {
     const { name, password } = this.parse(body);
     const user = await this.users.create(name, await hash(password));
-    if (!user) throw new ConflictException({ code: 'nameTaken' });
+    if (!user) throw new ConflictException({ code: ErrorCode.NameTaken });
     return this.session(user.id, toPublic(user));
   }
 
   async login(body: unknown): Promise<Session> {
     const { name, password } = this.parse(body);
     const user = await this.users.findByName(name);
-    if (!user || !(await verify(user.passwordHash, password))) throw new UnauthorizedException({ code: 'wrongCredentials' });
+    if (!user || !(await verify(user.passwordHash, password))) throw new UnauthorizedException({ code: ErrorCode.WrongCredentials });
     return this.session(user.id, toPublic(user));
   }
 
@@ -48,7 +49,7 @@ export class AuthService {
 
   private parse(body: unknown) {
     const result = credentials.safeParse(body);
-    if (!result.success) throw new BadRequestException({ code: result.error.issues[0].message === 'name' ? 'badName' : 'badPassword' });
+    if (!result.success) throw new BadRequestException({ code: result.error.issues[0].message === 'name' ? ErrorCode.BadName : ErrorCode.BadPassword });
     return result.data;
   }
 

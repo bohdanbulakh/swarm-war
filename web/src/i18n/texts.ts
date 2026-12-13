@@ -61,6 +61,9 @@ const en: Record<TextKey, string> = {
 };
 
 export type TextKey = keyof typeof uk;
-export type Lang = 'uk' | 'en';
+export enum Lang {
+  Uk = 'uk',
+  En = 'en',
+}
 
-export const texts: Record<Lang, Record<TextKey, string>> = { uk, en };
+export const texts: Record<Lang, Record<TextKey, string>> = { [Lang.Uk]: uk, [Lang.En]: en };

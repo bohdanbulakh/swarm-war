@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { elo } from '../src/game/elo';
 import { COUNTDOWN_SECONDS, RECONNECT_SECONDS, Room, type BattleResult, type Client, type RoomHooks } from '../src/game/room';
 import { defaultBalance } from '../src/sim/types';
+import { NodeKind } from '../src/sim/types';
+import { ActionKind, EndReason, RoomClosedReason, RoomState } from '../src/game/enums';
 
 function client(userId: number, rating = 1000) {
   const inbox: { event: string; data: any }[] = [];
@@ -25,7 +27,7 @@ function hooks() {
     closedRooms,
     pickMap: () => ({
       id: 'duel',
-      level: { nodes: [{ kind: 'hive', x: 100, y: 300, owner: 1, count: 10 }, { kind: 'hive', x: 860, y: 300, owner: 2, count: 10 }] },
+      level: { nodes: [{ kind: NodeKind.Hive, x: 100, y: 300, owner: 1, count: 10 }, { kind: NodeKind.Hive, x: 860, y: 300, owner: 2, count: 10 }] },
     }),
     finished: (result) => {
       results.push(result);
@@ -54,18 +56,18 @@ describe('Room', () => {
     room.join(a);
     room.setLoaded(1);
     room.setReady(1, true);
-    expect(room.state).toBe('lobby'); // alone
+    expect(room.state).toBe(RoomState.Lobby); // alone
 
     room.join(b);
     room.setReady(2, true);
-    expect(room.state).toBe('lobby'); // b's game has not loaded yet
+    expect(room.state).toBe(RoomState.Lobby); // b's game has not loaded yet
     room.setLoaded(2);
-    expect(room.state).toBe('countdown');
+    expect(room.state).toBe(RoomState.Countdown);
     expect(a.last('countdown')).toMatchObject({ seconds: COUNTDOWN_SECONDS, you: 1 });
     expect(b.last('countdown')).toMatchObject({ you: 2 });
 
     vi.advanceTimersByTime(COUNTDOWN_SECONDS * 1000);
-    expect(room.state).toBe('playing');
+    expect(room.state).toBe(RoomState.Playing);
     expect(a.last('start').map.id).toBe('duel');
     vi.advanceTimersByTime(200);
     expect(b.last('snapshot').nodes).toHaveLength(2);
@@ -80,10 +82,10 @@ describe('Room', () => {
     room.join(b);
     readyBoth(room, a, b);
     room.setReady(2, false);
-    expect(room.state).toBe('lobby');
+    expect(room.state).toBe(RoomState.Lobby);
     expect(a.last('countdownCancelled')).toBeDefined();
     vi.advanceTimersByTime(5000);
-    expect(room.state).toBe('lobby');
+    expect(room.state).toBe(RoomState.Lobby);
   });
 
   it('applies actions only to the sender’s side and ends on surrender', () => {
@@ -96,15 +98,15 @@ describe('Room', () => {
     readyBoth(room, a, b);
     vi.advanceTimersByTime(COUNTDOWN_SECONDS * 1000);
 
-    room.action(2, { kind: 'route', from: 0, to: 1 }); // not b's hive
-    room.action(1, { kind: 'route', from: 0, to: 1 });
+    room.action(2, { kind: ActionKind.Route, from: 0, to: 1 }); // not b's hive
+    room.action(1, { kind: ActionKind.Route, from: 0, to: 1 });
     vi.advanceTimersByTime(100);
     expect(a.last('snapshot').nodes[0].r).toEqual([1]);
 
     room.surrender(1);
-    expect(h.results[0]).toMatchObject({ winner: 2, reason: 'surrender', rated: true });
+    expect(h.results[0]).toMatchObject({ winner: 2, reason: EndReason.Surrender, rated: true });
     expect(b.last('end')).toMatchObject({ winner: 2, you: 2, ratings: [{ side: 1, before: 1000, after: 1005 }, { side: 2, before: 1000, after: 995 }] });
-    expect(room.state).toBe('lobby'); // both stay for a rematch
+    expect(room.state).toBe(RoomState.Lobby); // both stay for a rematch
     expect(a.rating).toBe(1005);
   });
 
@@ -155,12 +157,12 @@ describe('Room', () => {
     const back = client(2);
     room.reconnect(back);
     expect(back.last('start').you).toBe(2);
-    expect(room.state).toBe('playing');
+    expect(room.state).toBe(RoomState.Playing);
 
     room.disconnect(2);
     vi.advanceTimersByTime(RECONNECT_SECONDS * 1000);
-    expect(h.results[0]).toMatchObject({ winner: 1, reason: 'left' });
-    expect(a.last('roomClosed')).toEqual({ reason: 'opponentLeft' });
+    expect(h.results[0]).toMatchObject({ winner: 1, reason: EndReason.Left });
+    expect(a.last('roomClosed')).toEqual({ reason: RoomClosedReason.OpponentLeft });
     expect(h.closedRooms).toEqual([room]);
   });
 

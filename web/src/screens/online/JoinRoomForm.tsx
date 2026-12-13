@@ -3,6 +3,7 @@ import Button from '../../components/Button';
 import TextInput from '../../components/TextInput';
 import { useT } from '../../i18n/i18n';
 import { send, setOnlineError } from '../../services/online';
+import { ErrorCode } from '../../types/protocol';
 
 /** A friend's room by its 6-character code. */
 export default function JoinRoomForm() {
@@ -12,7 +13,7 @@ export default function JoinRoomForm() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = code.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(value)) return setOnlineError('roomNotFound');
+    if (!/^[A-Z0-9]{6}$/.test(value)) return setOnlineError(ErrorCode.RoomNotFound);
     setOnlineError(null);
     send('joinRoom', { code: value });
   }

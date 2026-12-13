@@ -1,23 +1,37 @@
 import { createStore } from '../lib/store';
 
+/** The site's pages: #/ is home, the rest are #/<page>, the room with its code (#/room/ABC123). */
+export enum Page {
+  Home = 'home',
+  Login = 'login',
+  Register = 'register',
+  Leaders = 'leaders',
+  Online = 'online',
+  Queue = 'queue',
+  Room = 'room',
+  Bot = 'bot', // the game against bots, without the site's screens
+}
+
 export interface Route {
-  name: string;
+  name: Page;
   param: string | null;
 }
 
-/** Hash routes: #/, #/login, #/room/ABC123 … */
-export const route = createStore<Route>({ name: 'home', param: null });
+const pages = new Set<string>(Object.values(Page));
 
-let handler: (previous: string) => void = () => {};
+export const route = createStore<Route>({ name: Page.Home, param: null });
+
+let handler: (previous: Page) => void = () => {};
 
 /** The function that runs on every route change (services/navigation.ts), with the previous route's name. */
-export function onRouteChange(fn: (previous: string) => void): void {
+export function onRouteChange(fn: (previous: Page) => void): void {
   handler = fn;
 }
 
 function parse(): Route {
   const [, name = '', param = ''] = location.hash.match(/^#\/([a-z]*)\/?([^/]*)?/) ?? [];
-  return { name: name || 'home', param: param ? decodeURIComponent(param) : null };
+  // an unknown address shows the home page
+  return { name: pages.has(name) ? (name as Page) : Page.Home, param: param ? decodeURIComponent(param) : null };
 }
 
 export function update(): void {

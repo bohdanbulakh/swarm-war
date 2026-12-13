@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, NotFoundException, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { ErrorCode } from '../error-code';
 import { toPublic, UsersService } from '../users/users.service';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
@@ -28,7 +29,7 @@ export class AuthController {
   @UseGuards(AuthGuard)
   async me(@Req() request: { userId: number }) {
     const user = await this.users.findById(request.userId);
-    if (!user) throw new NotFoundException({ code: 'unauthorized' });
+    if (!user) throw new NotFoundException({ code: ErrorCode.Unauthorized });
     return toPublic(user);
   }
 

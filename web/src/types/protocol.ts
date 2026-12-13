@@ -3,6 +3,54 @@
 
 export type Side = 1 | 2;
 
+// The same values as the server's enums (server/src/game/enums.ts, server/src/error-code.ts)
+
+export enum RoomState {
+  Lobby = 'lobby',
+  Countdown = 'countdown',
+  Playing = 'playing',
+}
+
+/** How a battle ended. */
+export enum EndReason {
+  Conquest = 'conquest',
+  Time = 'time',
+  Surrender = 'surrender',
+  Left = 'left',
+}
+
+export enum RoomClosedReason {
+  OpponentLeft = 'opponentLeft',
+}
+
+/** Error codes from the server; each is also a text key (i18n/texts.ts). */
+export enum ErrorCode {
+  Unauthorized = 'unauthorized',
+  NameTaken = 'nameTaken',
+  WrongCredentials = 'wrongCredentials',
+  BadName = 'badName',
+  BadPassword = 'badPassword',
+  TooManyAttempts = 'tooManyAttempts',
+  Replaced = 'replaced',
+  RoomNotFound = 'roomNotFound',
+  RoomFull = 'roomFull',
+}
+
+export enum ActionKind {
+  Route = 'route',
+  Upgrade = 'upgrade',
+}
+
+/** The game frame's messages to the site (Assets/Plugins/WebGL/SwarmBridge.jslib, the WebGL template's loader). */
+export enum GameEvent {
+  Progress = 'progress',
+  Loaded = 'loaded',
+  Failed = 'failed',
+  Action = 'action',
+  Surrender = 'surrender',
+  Exit = 'exit',
+}
+
 export interface User {
   id: number;
   name: string;
@@ -30,7 +78,7 @@ export interface Room {
   code: string;
   rated: boolean;
   fromQueue: boolean;
-  state: 'lobby' | 'countdown' | 'playing';
+  state: RoomState;
   you: Side;
   players: [RoomPlayer | null, RoomPlayer | null];
 }
@@ -42,8 +90,6 @@ export interface Battle {
   map: BattleMap;
   you: Side;
 }
-
-export type EndReason = 'conquest' | 'time' | 'surrender' | 'left';
 
 export interface BattleResult {
   winner: 0 | Side;
@@ -64,11 +110,11 @@ export type ServerMessage =
   | { event: 'start'; data: Battle & { snapshot: Snapshot } }
   | { event: 'snapshot'; data: Snapshot }
   | { event: 'end'; data: BattleResult }
-  | { event: 'roomClosed'; data: { reason: 'opponentLeft' } }
-  | { event: 'error'; data: { code: 'unauthorized' | 'replaced' | 'roomNotFound' | 'roomFull' | string } };
+  | { event: 'roomClosed'; data: { reason: RoomClosedReason } }
+  | { event: 'error'; data: { code: ErrorCode } };
 
 /** A move in the battle, from the game (server/src/game/protocol.ts) */
-export type Action = { kind: 'route'; from: number; to: number } | { kind: 'upgrade'; node: number };
+export type Action = { kind: ActionKind.Route; from: number; to: number } | { kind: ActionKind.Upgrade; node: number };
 
 /** Browser -> server over /ws */
 export interface ClientMessages {
@@ -83,11 +129,12 @@ export interface ClientMessages {
   surrender: Record<string, never>;
 }
 
-/** The game frame -> the site (Assets/Plugins/WebGL/SwarmBridge.jslib, the WebGL template's loader) */
-export type GameMessage =
-  | { source: 'swarm-game'; type: 'progress'; value: number }
-  | { source: 'swarm-game'; type: 'loaded' }
-  | { source: 'swarm-game'; type: 'failed' }
-  | { source: 'swarm-game'; type: 'action'; action: Action }
-  | { source: 'swarm-game'; type: 'surrender' }
-  | { source: 'swarm-game'; type: 'exit' };
+/** The game frame -> the site */
+export type GameMessage = { source: 'swarm-game' } & (
+  | { type: GameEvent.Progress; value: number }
+  | { type: GameEvent.Loaded }
+  | { type: GameEvent.Failed }
+  | { type: GameEvent.Action; action: Action }
+  | { type: GameEvent.Surrender }
+  | { type: GameEvent.Exit }
+);

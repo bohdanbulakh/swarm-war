@@ -1,6 +1,6 @@
 import { t } from '../i18n/i18n';
-import type { GameMessage } from '../types/protocol';
-import { frameWindow, game } from './game';
+import { GameEvent, type GameMessage } from '../types/protocol';
+import { frameWindow, game, GameMode } from './game';
 import { resumeInGame, send, sendLoaded } from './online';
 import { go } from './router';
 import { showToast } from './toast';
@@ -10,27 +10,27 @@ function onMessage(event: MessageEvent<GameMessage | undefined>): void {
   if (event.origin !== location.origin || event.source !== frameWindow() || event.data?.source !== 'swarm-game') return;
   const message = event.data;
   switch (message.type) {
-    case 'progress':
+    case GameEvent.Progress:
       game.set({ progress: message.value });
       break;
-    case 'loaded':
+    case GameEvent.Loaded:
       game.set({ loaded: true, progress: 1 });
-      if (game.get().mode === 'online') {
+      if (game.get().mode === GameMode.Online) {
         sendLoaded();
         resumeInGame();
       }
       break;
-    case 'failed':
+    case GameEvent.Failed:
       game.set({ failed: true });
       showToast(t('gameFailed'));
       break;
-    case 'action':
+    case GameEvent.Action:
       send('action', message.action);
       break;
-    case 'surrender':
+    case GameEvent.Surrender:
       send('surrender');
       break;
-    case 'exit':
+    case GameEvent.Exit:
       go('#/');
       break;
   }

@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { config } from '../config';
+import { ErrorCode } from '../error-code';
 import { loadGameData, type PvpMap } from '../sim/maps';
 import type { Balance } from '../sim/types';
 import { UsersService } from '../users/users.service';
@@ -84,8 +85,8 @@ export class LobbyService implements RoomHooks {
   joinRoom(client: Client, code: string): void {
     const room = this.rooms.get(code);
     if (room?.has(client.userId)) return room.reconnect(client);
-    if (!room || room.fromQueue) return client.send('error', { code: 'roomNotFound' });
-    if (room.isFull) return client.send('error', { code: 'roomFull' });
+    if (!room || room.fromQueue) return client.send('error', { code: ErrorCode.RoomNotFound });
+    if (room.isFull) return client.send('error', { code: ErrorCode.RoomFull });
     this.leaveAll(client.userId);
     this.enter(room, client);
   }

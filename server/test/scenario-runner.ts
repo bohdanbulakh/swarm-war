@@ -1,12 +1,13 @@
 import { SwarmSim } from '../src/sim/swarm-sim';
 import { defaultBalance, type LevelData } from '../src/sim/types';
+import { ActionKind } from '../src/game/enums';
 
 /** A scenario shared with the game's tests (Assets/Tests/EditMode/SharedScenarioTests.cs). */
 export interface Scenario {
   name: string;
   level: LevelData;
   duration: number;
-  steps: { at: number; do: 'route' | 'upgrade'; owner: number; from?: number; to?: number; node?: number }[];
+  steps: { at: number; do: ActionKind; owner: number; from?: number; to?: number; node?: number }[];
   expect: { results: string[]; nodes: { owner: number; count: number; level: number }[]; honey1: number };
 }
 
@@ -21,7 +22,7 @@ export function runScenario(scenario: Scenario) {
   for (let i = 0; i <= total; i++) {
     while (steps.length > 0 && steps[0].at <= i * STEP + 1e-6) {
       const step = steps.shift()!;
-      results.push(step.do === 'route' ? sim.toggleRoute(step.owner, step.from!, step.to!) : sim.upgrade(step.owner, step.node!));
+      results.push(step.do === ActionKind.Route ? sim.toggleRoute(step.owner, step.from!, step.to!) : sim.upgrade(step.owner, step.node!));
     }
     if (i < total) sim.update(STEP);
   }
