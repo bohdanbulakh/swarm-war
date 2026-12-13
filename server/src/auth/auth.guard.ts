@@ -12,7 +12,7 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request & { userId?: number }>();
     const token = request.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
     const userId = token ? await this.auth.verifyToken(token) : null;
-    if (userId === null) throw new UnauthorizedException({ code: ErrorCode.Unauthorized });
+    if (userId === null) throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED });
     request.userId = userId;
     return true;
   }

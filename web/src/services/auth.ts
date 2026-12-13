@@ -33,7 +33,7 @@ export async function loadUser(): Promise<void> {
   }
 }
 
-export type AuthMode = Page.Login | Page.Register;
+export type AuthMode = Page.LOGIN | Page.REGISTER;
 
 export async function signIn(mode: AuthMode, name: string, password: string): Promise<void> {
   saveSession(await api<Session>(`/auth/${mode}`, { method: 'POST', body: JSON.stringify({ name, password }) }));

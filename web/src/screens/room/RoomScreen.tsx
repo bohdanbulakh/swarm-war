@@ -59,7 +59,7 @@ export default function RoomScreen() {
           variant={me?.ready ? 'ready' : 'primary'}
           size="big"
           fullWidth
-          disabled={!other || !gameState.loaded || room.state === RoomState.Playing}
+          disabled={!other || !gameState.loaded || room.state === RoomState.PLAYING}
           onClick={toggleReady}
         >
           {me?.ready ? t('cancelStart') : t('start')}

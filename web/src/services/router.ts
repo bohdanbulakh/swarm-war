@@ -2,14 +2,14 @@ import { createStore } from '../lib/store';
 
 /** The site's pages: #/ is home, the rest are #/<page>, the room with its code (#/room/ABC123). */
 export enum Page {
-  Home = 'home',
-  Login = 'login',
-  Register = 'register',
-  Leaders = 'leaders',
-  Online = 'online',
-  Queue = 'queue',
-  Room = 'room',
-  Bot = 'bot', // the game against bots, without the site's screens
+  HOME = 'home',
+  LOGIN = 'login',
+  REGISTER = 'register',
+  LEADERS = 'leaders',
+  ONLINE = 'online',
+  QUEUE = 'queue',
+  ROOM = 'room',
+  BOT = 'bot', // the game against bots, without the site's screens
 }
 
 export interface Route {
@@ -19,7 +19,7 @@ export interface Route {
 
 const pages = new Set<string>(Object.values(Page));
 
-export const route = createStore<Route>({ name: Page.Home, param: null });
+export const route = createStore<Route>({ name: Page.HOME, param: null });
 
 let handler: (previous: Page) => void = () => {};
 
@@ -31,7 +31,7 @@ export function onRouteChange(fn: (previous: Page) => void): void {
 function parse(): Route {
   const [, name = '', param = ''] = location.hash.match(/^#\/([a-z]*)\/?([^/]*)?/) ?? [];
   // an unknown address shows the home page
-  return { name: pages.has(name) ? (name as Page) : Page.Home, param: param ? decodeURIComponent(param) : null };
+  return { name: pages.has(name) ? (name as Page) : Page.HOME, param: param ? decodeURIComponent(param) : null };
 }
 
 export function update(): void {

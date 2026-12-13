@@ -18,18 +18,18 @@ import RoomScreen from './screens/room/RoomScreen';
 
 function CurrentScreen({ name }: { name: Page }) {
   switch (name) {
-    case Page.Bot:
+    case Page.BOT:
       return null; // only the game
-    case Page.Login:
-    case Page.Register:
+    case Page.LOGIN:
+    case Page.REGISTER:
       return <AuthScreen mode={name} />;
-    case Page.Leaders:
+    case Page.LEADERS:
       return <LeadersScreen />;
-    case Page.Online:
+    case Page.ONLINE:
       return <OnlineScreen />;
-    case Page.Queue:
+    case Page.QUEUE:
       return <QueueScreen />;
-    case Page.Room:
+    case Page.ROOM:
       return <RoomScreen />;
     default:
       return <HomeScreen />;
@@ -54,9 +54,9 @@ function useNoScroll(inGame: boolean) {
 export default function App() {
   const { name } = useStore(route);
   const { room, battle, result, countdown } = useStore(online);
-  const inRoom = name === Page.Room;
+  const inRoom = name === Page.ROOM;
   const inBattle = inRoom && Boolean(battle || result);
-  const inGame = name === Page.Bot || inBattle;
+  const inGame = name === Page.BOT || inBattle;
 
   useDocumentLanguage();
   useNoScroll(inGame);
@@ -67,10 +67,10 @@ export default function App() {
       {/* in a game the site's screens step aside */}
       <main className="grid min-h-dvh place-items-center px-3.5 py-6" hidden={inGame}>
         {/* a new key per screen replays the screen's entrance */}
-        <CurrentScreen key={name === Page.Register ? Page.Login : name} name={name} />
+        <CurrentScreen key={name === Page.REGISTER ? Page.LOGIN : name} name={name} />
       </main>
       {!inGame && <LanguageToggle />}
-      {name === Page.Bot && <GameHomeButton />}
+      {name === Page.BOT && <GameHomeButton />}
       {inRoom && countdown && <CountdownOverlay key={countdown.id} seconds={countdown.seconds} names={countdown.names} />}
       {inRoom && result && <ResultOverlay result={result} room={room} />}
       <Toast />

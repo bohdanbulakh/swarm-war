@@ -6,49 +6,50 @@ export type Side = 1 | 2;
 // The same values as the server's enums (server/src/game/enums.ts, server/src/error-code.ts)
 
 export enum RoomState {
-  Lobby = 'lobby',
-  Countdown = 'countdown',
-  Playing = 'playing',
+  LOBBY = 'lobby',
+  COUNTDOWN = 'countdown',
+  PLAYING = 'playing',
 }
 
 /** How a battle ended. */
 export enum EndReason {
-  Conquest = 'conquest',
-  Time = 'time',
-  Surrender = 'surrender',
-  Left = 'left',
+  CONQUEST = 'conquest',
+  TIME = 'time',
+  SURRENDER = 'surrender',
+  LEFT = 'left',
 }
 
 export enum RoomClosedReason {
-  OpponentLeft = 'opponentLeft',
+  OPPONENT_LEFT = 'opponentLeft',
+  START_TIMEOUT = 'startTimeout',
 }
 
 /** Error codes from the server; each is also a text key (i18n/texts.ts). */
 export enum ErrorCode {
-  Unauthorized = 'unauthorized',
-  NameTaken = 'nameTaken',
-  WrongCredentials = 'wrongCredentials',
-  BadName = 'badName',
-  BadPassword = 'badPassword',
-  TooManyAttempts = 'tooManyAttempts',
-  Replaced = 'replaced',
-  RoomNotFound = 'roomNotFound',
-  RoomFull = 'roomFull',
+  UNAUTHORIZED = 'unauthorized',
+  NAME_TAKEN = 'nameTaken',
+  WRONG_CREDENTIALS = 'wrongCredentials',
+  BAD_NAME = 'badName',
+  BAD_PASSWORD = 'badPassword',
+  TOO_MANY_ATTEMPTS = 'tooManyAttempts',
+  REPLACED = 'replaced',
+  ROOM_NOT_FOUND = 'roomNotFound',
+  ROOM_FULL = 'roomFull',
 }
 
 export enum ActionKind {
-  Route = 'route',
-  Upgrade = 'upgrade',
+  ROUTE = 'route',
+  UPGRADE = 'upgrade',
 }
 
 /** The game frame's messages to the site (Assets/Plugins/WebGL/SwarmBridge.jslib, the WebGL template's loader). */
 export enum GameEvent {
-  Progress = 'progress',
-  Loaded = 'loaded',
-  Failed = 'failed',
-  Action = 'action',
-  Surrender = 'surrender',
-  Exit = 'exit',
+  PROGRESS = 'progress',
+  LOADED = 'loaded',
+  FAILED = 'failed',
+  ACTION = 'action',
+  SURRENDER = 'surrender',
+  EXIT = 'exit',
 }
 
 export interface User {
@@ -114,7 +115,7 @@ export type ServerMessage =
   | { event: 'error'; data: { code: ErrorCode } };
 
 /** A move in the battle, from the game (server/src/game/protocol.ts) */
-export type Action = { kind: ActionKind.Route; from: number; to: number } | { kind: ActionKind.Upgrade; node: number };
+export type Action = { kind: ActionKind.ROUTE; from: number; to: number } | { kind: ActionKind.UPGRADE; node: number };
 
 /** Browser -> server over /ws */
 export interface ClientMessages {
@@ -131,10 +132,10 @@ export interface ClientMessages {
 
 /** The game frame -> the site */
 export type GameMessage = { source: 'swarm-game' } & (
-  | { type: GameEvent.Progress; value: number }
-  | { type: GameEvent.Loaded }
-  | { type: GameEvent.Failed }
-  | { type: GameEvent.Action; action: Action }
-  | { type: GameEvent.Surrender }
-  | { type: GameEvent.Exit }
+  | { type: GameEvent.PROGRESS; value: number }
+  | { type: GameEvent.LOADED }
+  | { type: GameEvent.FAILED }
+  | { type: GameEvent.ACTION; action: Action }
+  | { type: GameEvent.SURRENDER }
+  | { type: GameEvent.EXIT }
 );

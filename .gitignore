@@ -25,3 +25,10 @@ sysinfo.txt
 *.apk
 *.aab
 crashlytics-build.properties
+
+# Secrets: environment files and keys never go into the repository (templates such as .env.example do)
+.env
+.env.*
+!.env.example
+*.pem
+*.key

@@ -2,14 +2,14 @@
 // Coordinates are in 960x600 layout pixels, Y axis down.
 
 export enum NodeKind {
-  Hive = 'hive',
-  Guard = 'guard', // shoots the nearest enemy bee in range
-  Flower = 'flower', // a flower bed: bees bring honey from it
+  HIVE = 'hive',
+  GUARD = 'guard', // shoots the nearest enemy bee in range
+  FLOWER = 'flower', // a flower bed: bees bring honey from it
 }
 
 export enum WeatherType {
-  Rain = 'rain',
-  Wind = 'wind',
+  RAIN = 'rain',
+  WIND = 'wind',
 }
 
 export interface NodeData {
@@ -126,12 +126,12 @@ export interface Unit {
 
 /** What came of a player's action (the same names as the game's ActionResult). */
 export enum ActionResult {
-  Ok = 'ok',
-  Removed = 'removed',
-  Blocked = 'blocked',
-  FlowerDepleted = 'flowerDepleted',
-  MaxLevel = 'maxLevel',
-  NotEnoughHoney = 'notEnoughHoney',
-  Invalid = 'invalid',
-  MaxRoutesReached = 'maxRoutesReached',
+  OK = 'ok',
+  REMOVED = 'removed',
+  BLOCKED = 'blocked',
+  FLOWER_DEPLETED = 'flowerDepleted',
+  MAX_LEVEL = 'maxLevel',
+  NOT_ENOUGH_HONEY = 'notEnoughHoney',
+  INVALID = 'invalid',
+  MAX_ROUTES_REACHED = 'maxRoutesReached',
 }

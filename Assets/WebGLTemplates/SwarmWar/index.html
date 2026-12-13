@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
-    <title>Війна роїв</title>
+    <title>Swarm War</title>
     <meta name="description" content="Strategy game about capturing hives with streams of bees. Стратегія про захоплення вуликів потоками бджіл.">
     <meta name="theme-color" content="#262a1c">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffc53a' d='M17 2L30.86 10V26L17 34L3.14 26V10z'/%3E%3Cpath fill='%23dc930f' d='M47 2L60.86 10V26L47 34L33.14 26V10z'/%3E%3Cpath fill='%237a5230' d='M32 29L45.86 37V53L32 61L18.14 53V37z'/%3E%3C/svg%3E">
@@ -51,7 +51,7 @@
           <path fill="#dc930f" d="M47 2L60.86 10V26L47 34L33.14 26V10z"/>
           <path fill="#7a5230" d="M32 29L45.86 37V53L32 61L18.14 53V37z"/>
         </svg>
-        <h1 id="title">Війна роїв</h1>
+        <h1 id="title">Swarm War</h1>
         <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div>
         <div class="status" id="status"></div>
       </div>
@@ -71,10 +71,9 @@
       // The site passes its own choice in the address.
       var uk = params.has("lang") ? params.get("lang") === "uk" : /^uk\b/i.test(navigator.language || "");
       var text = uk
-        ? { title: "Війна роїв", loading: "Завантаження", failed: "Не вдалося запустити гру. Оновіть сторінку або відкрийте її в іншому браузері." }
-        : { title: "Swarm War", loading: "Loading", failed: "The game could not start. Reload the page or open it in another browser." };
+        ? { loading: "Завантаження", failed: "Не вдалося запустити гру. Оновіть сторінку або відкрийте її в іншому браузері." }
+        : { loading: "Loading", failed: "The game could not start. Reload the page or open it in another browser." };
       document.documentElement.lang = uk ? "uk" : "en";
-      document.getElementById("title").textContent = text.title;
 
       var loader = document.getElementById("loader");
       var fill = document.getElementById("fill");
@@ -88,6 +87,20 @@
         tellSite({ type: "progress", value: value });
       }
       progress(0);
+
+      // The site's messages for the game. The game reports "loaded" from its first scene, which can come before
+      // createUnityInstance resolves (long after it on a first, uncached load), so messages wait for the instance.
+      var unityInstance = null;
+      var waitingMessages = [];
+      function passToGame(json) {
+        unityInstance.SendMessage("SwarmWar", "OnBridgeMessage", json);
+      }
+      window.addEventListener("message", function (event) {
+        if (event.origin !== location.origin || event.source !== window.parent || !event.data || event.data.target !== "swarm-game") return;
+        var json = JSON.stringify(event.data);
+        if (unityInstance) passToGame(json);
+        else waitingMessages.push(json);
+      });
 
       var canvas = document.getElementById("unity-canvas");
       createUnityInstance(canvas, {
@@ -114,10 +127,8 @@
         // Unity warnings and errors stay in the console instead of banners over the game
         showBanner: function (message, type) { if (type === "error") console.error(message); else console.warn(message); },
       }, progress).then(function (unity) {
-        window.addEventListener("message", function (event) {
-          if (event.origin !== location.origin || event.source !== window.parent || !event.data || event.data.target !== "swarm-game") return;
-          unity.SendMessage("SwarmWar", "OnBridgeMessage", JSON.stringify(event.data));
-        });
+        unityInstance = unity;
+        waitingMessages.splice(0).forEach(passToGame);
         progress(1);
         loader.classList.add("done");
         setTimeout(function () { loader.remove(); }, 400);

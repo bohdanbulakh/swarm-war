@@ -2,25 +2,26 @@
 
 /** How a battle ended; also stored with each match (the end_reason type in the database). */
 export enum EndReason {
-  Conquest = 'conquest', // every enemy hive is captured
-  Time = 'time', // the time limit: the side with more bees wins
-  Surrender = 'surrender',
-  Left = 'left', // a player left or did not come back in time
+  CONQUEST = 'conquest', // every enemy hive is captured
+  TIME = 'time', // the time limit: the side with more bees wins
+  SURRENDER = 'surrender',
+  LEFT = 'left', // a player left or did not come back in time
 }
 
 export enum RoomState {
-  Lobby = 'lobby',
-  Countdown = 'countdown',
-  Playing = 'playing',
+  LOBBY = 'lobby',
+  COUNTDOWN = 'countdown',
+  PLAYING = 'playing',
 }
 
 /** A player's move in a battle. */
 export enum ActionKind {
-  Route = 'route', // lays a route, or cancels it if there is one
-  Upgrade = 'upgrade',
+  ROUTE = 'route', // lays a route, or cancels it if there is one
+  UPGRADE = 'upgrade',
 }
 
 /** Why a room closed under a player. */
 export enum RoomClosedReason {
-  OpponentLeft = 'opponentLeft',
+  OPPONENT_LEFT = 'opponentLeft',
+  START_TIMEOUT = 'startTimeout', // a random pair did not start its battle in time (someone never loaded or pressed "Start")
 }

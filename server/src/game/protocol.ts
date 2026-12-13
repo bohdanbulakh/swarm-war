@@ -12,8 +12,8 @@ export const joinMessage = z.object({ code: z.string().trim().toUpperCase().rege
 export const readyMessage = z.object({ ready: z.boolean() });
 
 export const actionMessage = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal(ActionKind.Route), from: nodeIndex, to: nodeIndex }), // lays a route, or cancels it if there is one
-  z.object({ kind: z.literal(ActionKind.Upgrade), node: nodeIndex }),
+  z.object({ kind: z.literal(ActionKind.ROUTE), from: nodeIndex, to: nodeIndex }), // lays a route, or cancels it if there is one
+  z.object({ kind: z.literal(ActionKind.UPGRADE), node: nodeIndex }),
 ]);
 
 export type Action = z.infer<typeof actionMessage>;

@@ -226,7 +226,7 @@ namespace SwarmWar.Game
             else
             {
                 if (GUI.Button(new Rect(right - pauseWidth, buttonTop, pauseWidth, buttonHeight), compact ? "P" : Loc.T("hud.pause"), skin.HudButton)) game.State = UiState.Pause;
-                string speedText = compact ? "×" + game.GameSpeed + " (F)" : Loc.T("hud.speed", game.GameSpeed);
+                string speedText = compact ? "x" + game.GameSpeed + " (F)" : Loc.T("hud.speed", game.GameSpeed);
                 if (GUI.Button(new Rect(right - pauseWidth - gap - speedWidth, buttonTop, speedWidth, buttonHeight), speedText, skin.HudButton)) game.ToggleSpeed();
             }
 

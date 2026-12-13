@@ -13,7 +13,7 @@ export default function JoinRoomForm() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = code.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(value)) return setOnlineError(ErrorCode.RoomNotFound);
+    if (!/^[A-Z0-9]{6}$/.test(value)) return setOnlineError(ErrorCode.ROOM_NOT_FOUND);
     setOnlineError(null);
     send('joinRoom', { code: value });
   }

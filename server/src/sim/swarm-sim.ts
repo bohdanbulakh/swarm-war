@@ -39,7 +39,7 @@ export class SwarmSim {
   ) {
     this.random = makeRandom(seed);
     for (const data of level.nodes) {
-      const kind = data.kind ?? NodeKind.Hive;
+      const kind = data.kind ?? NodeKind.HIVE;
       const gain = data.gain ?? 1;
       const node: SimNode = {
         kind,
@@ -54,7 +54,7 @@ export class SwarmSim {
         links: [],
         recentArrivals: [],
       };
-      if (kind === NodeKind.Flower) {
+      if (kind === NodeKind.FLOWER) {
         node.owner = -1;
         node.stock = level.stock && level.stock > 0 ? level.stock * gain : Infinity;
       }
@@ -76,7 +76,7 @@ export class SwarmSim {
   }
 
   private isDepletedFlower(node: SimNode): boolean {
-    return node.kind === NodeKind.Flower && node.stock <= 0;
+    return node.kind === NodeKind.FLOWER && node.stock <= 0;
   }
 
   /** Rocks must not cross the route, and no node may stand in the way (a faded flower bed does not block). */
@@ -92,34 +92,34 @@ export class SwarmSim {
 
   /** Creates a route, or cancels it if it already exists. <paramref name="owner"/> must own the source hive. */
   toggleRoute(owner: number, fromIndex: number, toIndex: number): ActionResult {
-    if (!this.isIndex(fromIndex) || !this.isIndex(toIndex) || fromIndex === toIndex) return ActionResult.Invalid;
+    if (!this.isIndex(fromIndex) || !this.isIndex(toIndex) || fromIndex === toIndex) return ActionResult.INVALID;
     const from = this.nodes[fromIndex];
     const to = this.nodes[toIndex];
-    if (from.kind !== NodeKind.Hive || from.owner !== owner) return ActionResult.Invalid;
+    if (from.kind !== NodeKind.HIVE || from.owner !== owner) return ActionResult.INVALID;
 
     const existing = from.links.findIndex((link) => link.target === toIndex);
     if (existing >= 0) {
       from.links.splice(existing, 1);
-      return ActionResult.Removed;
+      return ActionResult.REMOVED;
     }
-    if (!this.isReachable(from, to)) return ActionResult.Blocked;
-    if (this.isDepletedFlower(to)) return ActionResult.FlowerDepleted;
-    if (from.links.length >= from.level) return ActionResult.MaxRoutesReached;
+    if (!this.isReachable(from, to)) return ActionResult.BLOCKED;
+    if (this.isDepletedFlower(to)) return ActionResult.FLOWER_DEPLETED;
+    if (from.links.length >= from.level) return ActionResult.MAX_ROUTES_REACHED;
 
     from.links.push({ target: toIndex, emitCooldown: 0 });
-    return ActionResult.Ok;
+    return ActionResult.OK;
   }
 
   upgrade(owner: number, nodeIndex: number): ActionResult {
-    if (!this.isIndex(nodeIndex)) return ActionResult.Invalid;
+    if (!this.isIndex(nodeIndex)) return ActionResult.INVALID;
     const node = this.nodes[nodeIndex];
-    if (node.kind !== NodeKind.Hive || node.owner !== owner) return ActionResult.Invalid;
-    if (node.level >= MAX_HIVE_LEVEL) return ActionResult.MaxLevel;
+    if (node.kind !== NodeKind.HIVE || node.owner !== owner) return ActionResult.INVALID;
+    if (node.level >= MAX_HIVE_LEVEL) return ActionResult.MAX_LEVEL;
     const cost = this.upgradeCost(node);
-    if (this.honey[owner] < cost) return ActionResult.NotEnoughHoney;
+    if (this.honey[owner] < cost) return ActionResult.NOT_ENOUGH_HONEY;
     this.honey[owner] -= cost;
     node.level++;
-    return ActionResult.Ok;
+    return ActionResult.OK;
   }
 
   update(deltaTime: number): void {
@@ -127,10 +127,10 @@ export class SwarmSim {
     this.time += deltaTime;
 
     const weather = this.currentWeather();
-    const isRaining = weather?.type === WeatherType.Rain;
+    const isRaining = weather?.type === WeatherType.RAIN;
     this.nodes.forEach((node, index) => {
-      if (node.kind === NodeKind.Hive && node.owner > 0) this.updateHive(node, index, isRaining, deltaTime);
-      else if (node.kind === NodeKind.Guard) this.updateGuard(node, deltaTime);
+      if (node.kind === NodeKind.HIVE && node.owner > 0) this.updateHive(node, index, isRaining, deltaTime);
+      else if (node.kind === NodeKind.GUARD) this.updateGuard(node, deltaTime);
     });
 
     this.moveUnits(weather, deltaTime);
@@ -148,7 +148,7 @@ export class SwarmSim {
   /** Bees a side has: in its hives and in flight. Decides a battle that ran out of time. */
   strength(owner: number): number {
     let total = 0;
-    for (const node of this.nodes) if (node.owner === owner && node.kind === NodeKind.Hive) total += node.count;
+    for (const node of this.nodes) if (node.owner === owner && node.kind === NodeKind.HIVE) total += node.count;
     for (const unit of this.units) if (unit.owner === owner) total++;
     return total;
   }
@@ -173,7 +173,7 @@ export class SwarmSim {
         if (next === null) break;
 
         hive.count--;
-        next.emitCooldown = this.nodes[next.target].kind === NodeKind.Flower ? this.balance.flowerEmitInterval : this.balance.hiveEmitInterval;
+        next.emitCooldown = this.nodes[next.target].kind === NodeKind.FLOWER ? this.balance.flowerEmitInterval : this.balance.hiveEmitInterval;
         this.units.push({
           x: hive.x + this.jitter(),
           y: hive.y + this.jitter(),
@@ -212,7 +212,7 @@ export class SwarmSim {
   }
 
   private moveUnits(weather: WeatherData | undefined, deltaTime: number): void {
-    const isWindy = weather?.type === WeatherType.Wind;
+    const isWindy = weather?.type === WeatherType.WIND;
     // Bees returning from a flower bed are appended to the end and start moving only on the next step.
     const unitCount = this.units.length;
     for (let i = 0; i < unitCount; i++) {
@@ -263,7 +263,7 @@ export class SwarmSim {
   /** A side is alive while it holds a hive or has bees in flight; the battle ends when at most one is. */
   private checkGameOver(): void {
     const alive = new Set<number>();
-    for (const node of this.nodes) if (node.kind === NodeKind.Hive && node.owner > 0) alive.add(node.owner);
+    for (const node of this.nodes) if (node.kind === NodeKind.HIVE && node.owner > 0) alive.add(node.owner);
     for (const unit of this.units) alive.add(unit.owner);
     if (alive.size <= 1) this.finish(alive.size === 1 ? [...alive][0] : 0);
   }
@@ -271,7 +271,7 @@ export class SwarmSim {
   private arrive(unit: Unit, node: SimNode): void {
     unit.dead = true;
 
-    if (node.kind === NodeKind.Flower) {
+    if (node.kind === NodeKind.FLOWER) {
       const nectar = Math.trunc(Math.min(node.gain, node.stock));
       node.stock -= nectar;
       // The bee turns around and carries the honey back to its hive.

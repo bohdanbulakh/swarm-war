@@ -26,14 +26,14 @@ export class AuthService {
   async register(body: unknown): Promise<Session> {
     const { name, password } = this.parse(body);
     const user = await this.users.create(name, await hash(password));
-    if (!user) throw new ConflictException({ code: ErrorCode.NameTaken });
+    if (!user) throw new ConflictException({ code: ErrorCode.NAME_TAKEN });
     return this.session(user.id, toPublic(user));
   }
 
   async login(body: unknown): Promise<Session> {
     const { name, password } = this.parse(body);
     const user = await this.users.findByName(name);
-    if (!user || !(await verify(user.passwordHash, password))) throw new UnauthorizedException({ code: ErrorCode.WrongCredentials });
+    if (!user || !(await verify(user.passwordHash, password))) throw new UnauthorizedException({ code: ErrorCode.WRONG_CREDENTIALS });
     return this.session(user.id, toPublic(user));
   }
 
@@ -49,7 +49,7 @@ export class AuthService {
 
   private parse(body: unknown) {
     const result = credentials.safeParse(body);
-    if (!result.success) throw new BadRequestException({ code: result.error.issues[0].message === 'name' ? ErrorCode.BadName : ErrorCode.BadPassword });
+    if (!result.success) throw new BadRequestException({ code: result.error.issues[0].message === 'name' ? ErrorCode.BAD_NAME : ErrorCode.BAD_PASSWORD });
     return result.data;
   }
 

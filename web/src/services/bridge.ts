@@ -10,27 +10,27 @@ function onMessage(event: MessageEvent<GameMessage | undefined>): void {
   if (event.origin !== location.origin || event.source !== frameWindow() || event.data?.source !== 'swarm-game') return;
   const message = event.data;
   switch (message.type) {
-    case GameEvent.Progress:
+    case GameEvent.PROGRESS:
       game.set({ progress: message.value });
       break;
-    case GameEvent.Loaded:
+    case GameEvent.LOADED:
       game.set({ loaded: true, progress: 1 });
-      if (game.get().mode === GameMode.Online) {
+      if (game.get().mode === GameMode.ONLINE) {
         sendLoaded();
         resumeInGame();
       }
       break;
-    case GameEvent.Failed:
+    case GameEvent.FAILED:
       game.set({ failed: true });
       showToast(t('gameFailed'));
       break;
-    case GameEvent.Action:
+    case GameEvent.ACTION:
       send('action', message.action);
       break;
-    case GameEvent.Surrender:
+    case GameEvent.SURRENDER:
       send('surrender');
       break;
-    case GameEvent.Exit:
+    case GameEvent.EXIT:
       go('#/');
       break;
   }

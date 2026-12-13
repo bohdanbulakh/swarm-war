@@ -30,7 +30,7 @@ describe('shared scenarios', () => {
 describe('SwarmSim', () => {
   const duel = () =>
     new SwarmSim(
-      { nodes: [{ kind: NodeKind.Hive, x: 100, y: 300, owner: 1, count: 10 }, { kind: NodeKind.Hive, x: 860, y: 300, owner: 2, count: 10 }] },
+      { nodes: [{ kind: NodeKind.HIVE, x: 100, y: 300, owner: 1, count: 10 }, { kind: NodeKind.HIVE, x: 860, y: 300, owner: 2, count: 10 }] },
       defaultBalance,
     );
 
@@ -74,7 +74,7 @@ describe('PvP maps', () => {
     it(`${map.id} is the same for both players`, () => {
       const nodes = map.level.nodes;
       for (const node of nodes) {
-        const twin = nodes.find((other) => other.x === 960 - node.x && other.y === node.y && (other.kind ?? NodeKind.Hive) === (node.kind ?? NodeKind.Hive));
+        const twin = nodes.find((other) => other.x === 960 - node.x && other.y === node.y && (other.kind ?? NodeKind.HIVE) === (node.kind ?? NodeKind.HIVE));
         expect(twin, `${map.id}: no mirror of node at ${node.x},${node.y}`).toBeDefined();
         const owner = node.owner ?? 0;
         expect(twin!.owner ?? 0).toBe(owner === 1 ? 2 : owner === 2 ? 1 : owner);

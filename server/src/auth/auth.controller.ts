@@ -29,7 +29,7 @@ export class AuthController {
   @UseGuards(AuthGuard)
   async me(@Req() request: { userId: number }) {
     const user = await this.users.findById(request.userId);
-    if (!user) throw new NotFoundException({ code: ErrorCode.Unauthorized });
+    if (!user) throw new NotFoundException({ code: ErrorCode.UNAUTHORIZED });
     return toPublic(user);
   }
 

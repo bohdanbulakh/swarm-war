@@ -22,7 +22,7 @@ export function runScenario(scenario: Scenario) {
   for (let i = 0; i <= total; i++) {
     while (steps.length > 0 && steps[0].at <= i * STEP + 1e-6) {
       const step = steps.shift()!;
-      results.push(step.do === ActionKind.Route ? sim.toggleRoute(step.owner, step.from!, step.to!) : sim.upgrade(step.owner, step.node!));
+      results.push(step.do === ActionKind.ROUTE ? sim.toggleRoute(step.owner, step.from!, step.to!) : sim.upgrade(step.owner, step.node!));
     }
     if (i < total) sim.update(STEP);
   }

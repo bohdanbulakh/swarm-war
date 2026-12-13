@@ -56,7 +56,7 @@ namespace SwarmWar.Game
         private static readonly Dictionary<string, string[]> Texts = new Dictionary<string, string[]>
         {
             // Menu
-            { "game.title", new[] { "Війна роїв", "Swarm War" } },
+            { "game.title", new[] { "Swarm War", "Swarm War" } }, // the name is not translated
             { "game.tagline", new[] {
                 "Захоплюйте вулики потоками бджіл, збирайте мед і виженіть шершнів та ос із галявини.",
                 "Capture hives with streams of bees, gather honey and drive the hornets and wasps off the meadow." } },
@@ -80,8 +80,8 @@ namespace SwarmWar.Game
                 "Клубок: якщо в ціль за секунду прилітає шість і більше бджіл, кожна б'є в півтора раза сильніше.",
                 "Clump: when six or more bees reach a target within a second, each one hits one and a half times harder." } },
             { "help.cancel", new[] {
-                "Скасувати маршрут — клікнути по лінії або перерізати її: затиснути кнопку миші й провести впоперек. F — швидкість ×2, P — пауза.",
-                "To cancel a route, click its line or cut it: hold the mouse button and swipe across. F — speed ×2, P — pause." } },
+                "Скасувати маршрут — клікнути по лінії або перерізати її: затиснути кнопку миші й провести впоперек. F — швидкість x2, P — пауза.",
+                "To cancel a route, click its line or cut it: hold the mouse button and swipe across. F — speed x2, P — pause." } },
 
             // Level brief
             { "brief.level", new[] { "РІВЕНЬ {0}", "LEVEL {0}" } },
@@ -105,7 +105,7 @@ namespace SwarmWar.Game
 
             // HUD
             { "hud.pause", new[] { "Пауза (P)", "Pause (P)" } },
-            { "hud.speed", new[] { "Швидкість ×{0} (F)", "Speed ×{0} (F)" } },
+            { "hud.speed", new[] { "Швидкість x{0} (F)", "Speed x{0} (F)" } },
             { "hud.seconds", new[] { "с", "s" } },
             { "hud.surrender", new[] { "Здатися", "Surrender" } },
             { "hud.surrenderSure", new[] { "Точно здатися?", "Really surrender?" } },

@@ -85,8 +85,8 @@ export class LobbyService implements RoomHooks {
   joinRoom(client: Client, code: string): void {
     const room = this.rooms.get(code);
     if (room?.has(client.userId)) return room.reconnect(client);
-    if (!room || room.fromQueue) return client.send('error', { code: ErrorCode.RoomNotFound });
-    if (room.isFull) return client.send('error', { code: ErrorCode.RoomFull });
+    if (!room || room.fromQueue) return client.send('error', { code: ErrorCode.ROOM_NOT_FOUND });
+    if (room.isFull) return client.send('error', { code: ErrorCode.ROOM_FULL });
     this.leaveAll(client.userId);
     this.enter(room, client);
   }

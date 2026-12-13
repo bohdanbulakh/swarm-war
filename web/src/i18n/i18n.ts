@@ -8,7 +8,7 @@ export type Translate = (key: TextKey, ...args: (string | number)[]) => string;
 const saved = localStorage.getItem('lang');
 
 export const language = createStore<{ lang: Lang }>({
-  lang: saved === Lang.Uk || saved === Lang.En ? saved : /^uk\b/i.test(navigator.language) ? Lang.Uk : Lang.En,
+  lang: saved === Lang.UK || saved === Lang.EN ? saved : /^uk\b/i.test(navigator.language) ? Lang.UK : Lang.EN,
 });
 
 export const currentLang = (): Lang => language.get().lang;
@@ -21,10 +21,10 @@ export function translate(lang: Lang, key: TextKey, ...args: (string | number)[]
 export const t: Translate = (key, ...args) => translate(currentLang(), key, ...args);
 
 /** Whether a string (e.g. an error code from the server) is one of the text keys. */
-export const isTextKey = (key: string): key is TextKey => key in texts[Lang.Uk];
+export const isTextKey = (key: string): key is TextKey => key in texts[Lang.UK];
 
 export function toggleLanguage(): void {
-  const lang = currentLang() === Lang.Uk ? Lang.En : Lang.Uk;
+  const lang = currentLang() === Lang.UK ? Lang.EN : Lang.UK;
   localStorage.setItem('lang', lang);
   language.set({ lang });
 }

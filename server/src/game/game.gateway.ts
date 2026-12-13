@@ -65,7 +65,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     const userId = await this.auth.verifyToken(message.data.token);
     const user = userId === null ? undefined : await this.users.findById(userId);
     if (!user || socket.readyState !== socket.OPEN) {
-      this.send(socket, 'error', { code: ErrorCode.Unauthorized });
+      this.send(socket, 'error', { code: ErrorCode.UNAUTHORIZED });
       return socket.close(4001, 'unauthorized');
     }
     clearTimeout(connection.authTimer);
@@ -74,7 +74,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     const previous = this.byUser.get(user.id);
     if (previous) {
       previous.replaced = true;
-      this.send(previous.socket, 'error', { code: ErrorCode.Replaced });
+      this.send(previous.socket, 'error', { code: ErrorCode.REPLACED });
       previous.socket.close(4002, 'replaced');
       this.lobby.leaveQueue(user.id);
     }
@@ -106,7 +106,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
   onJoinRoom(socket: WebSocket, data: unknown) {
     this.withClient(socket, (client) => {
       const message = joinMessage.safeParse(data);
-      if (!message.success) return client.send('error', { code: ErrorCode.RoomNotFound });
+      if (!message.success) return client.send('error', { code: ErrorCode.ROOM_NOT_FOUND });
       this.lobby.joinRoom(client, message.data.code);
     });
   }
@@ -140,7 +140,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect, On
   private withClient(socket: WebSocket, handle: (client: Client) => void) {
     const client = this.connections.get(socket)?.client;
     if (client) handle(client);
-    else this.send(socket, 'error', { code: ErrorCode.Unauthorized });
+    else this.send(socket, 'error', { code: ErrorCode.UNAUTHORIZED });
   }
 
   private withMessage<T>(socket: WebSocket, data: unknown, schema: z.ZodType<T>, handle: (client: Client, message: T) => void) {

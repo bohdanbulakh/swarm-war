@@ -1,7 +1,7 @@
 // The site's texts in both languages; {0} is replaced by the first argument of t().
 
 const uk = {
-  title: 'Війна роїв',
+  title: 'Swarm War', // the name is not translated
   tagline: 'Захоплюйте вулики потоками бджіл. Грайте з ботами на 8 рівнях або з живими суперниками онлайн.',
   playBot: 'Гра з ботом', playOnline: 'Онлайн', leaders: 'Таблиця лідерів', back: 'Назад',
   login: 'Вхід', register: 'Реєстрація', name: 'Ім’я', password: 'Пароль',
@@ -23,7 +23,7 @@ const uk = {
   reason_conquest: 'Усі вулики суперника захоплено.', reason_time: 'Час вийшов: перемагає той, у кого більше бджіл.',
   reason_surrender: 'Гравець здався.', reason_left: 'Гравець покинув бій.',
   rematch: 'Реванш', unrated: 'Бій без рейтингу', toSite: 'На головну',
-  opponentLeft: 'Суперник вийшов із кімнати.', roomNotFound: 'Кімнату не знайдено. Перевірте код.', roomFull: 'У кімнаті вже двоє гравців.',
+  opponentLeft: 'Суперник вийшов із кімнати.', startTimeout: 'Бій не почався за хвилину, тож кімнату закрито. Станьте в чергу ще раз.', roomNotFound: 'Кімнату не знайдено. Перевірте код.', roomFull: 'У кімнаті вже двоє гравців.',
   replaced: 'Гру відкрито в іншій вкладці.', offline: 'Немає зв’язку з сервером, пробуємо ще раз…',
   nameTaken: 'Це ім’я вже зайняте.', badName: 'Ім’я: 3–20 символів, літери, цифри, _ або -.', badPassword: 'Пароль має бути від 6 символів.',
   wrongCredentials: 'Неправильне ім’я або пароль.', tooManyAttempts: 'Забагато спроб. Спробуйте за кілька хвилин.', serverError: 'Сервер недоступний. Спробуйте пізніше.',
@@ -53,7 +53,7 @@ const en: Record<TextKey, string> = {
   reason_conquest: 'Every enemy hive is captured.', reason_time: 'Time is up: the side with more bees wins.',
   reason_surrender: 'A player surrendered.', reason_left: 'A player left the battle.',
   rematch: 'Rematch', unrated: 'Unrated battle', toSite: 'Home',
-  opponentLeft: 'The opponent left the room.', roomNotFound: 'Room not found. Check the code.', roomFull: 'The room already has two players.',
+  opponentLeft: 'The opponent left the room.', startTimeout: 'The battle did not start within a minute, so the room was closed. Join the queue again.', roomNotFound: 'Room not found. Check the code.', roomFull: 'The room already has two players.',
   replaced: 'The game is open in another tab.', offline: 'No connection to the server, retrying…',
   nameTaken: 'This name is taken.', badName: 'Name: 3–20 characters, letters, digits, _ or -.', badPassword: 'The password needs 6 characters or more.',
   wrongCredentials: 'Wrong name or password.', tooManyAttempts: 'Too many attempts. Try again in a few minutes.', serverError: 'The server is unavailable. Try again later.',
@@ -62,8 +62,8 @@ const en: Record<TextKey, string> = {
 
 export type TextKey = keyof typeof uk;
 export enum Lang {
-  Uk = 'uk',
-  En = 'en',
+  UK = 'uk',
+  EN = 'en',
 }
 
-export const texts: Record<Lang, Record<TextKey, string>> = { [Lang.Uk]: uk, [Lang.En]: en };
+export const texts: Record<Lang, Record<TextKey, string>> = { [Lang.UK]: uk, [Lang.EN]: en };
