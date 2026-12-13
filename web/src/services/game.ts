@@ -2,8 +2,8 @@ import { currentLang } from '../i18n/i18n';
 import { createStore } from '../lib/store';
 
 export enum GameMode {
-  Bot = 'bot',
-  Online = 'online',
+  BOT = 'bot',
+  ONLINE = 'online',
 }
 
 /**
@@ -24,10 +24,17 @@ export const attachFrame = (element: HTMLIFrameElement | null): void => {
 };
 export const frameWindow = (): Window | null => frame?.contentWindow ?? null;
 
+/** Moves the keyboard and mouse focus from the site's buttons into the game, e.g. when a battle begins. */
+export function focusGame(): void {
+  const canvas = frame?.contentDocument?.getElementById('unity-canvas');
+  if (canvas) canvas.focus();
+  else frame?.focus();
+}
+
 export function openGame(mode: GameMode): void {
   if (game.get().mode === mode) return;
   const params = new URLSearchParams({ embed: '1', lang: currentLang() });
-  if (mode === GameMode.Online) params.set('online', '1');
+  if (mode === GameMode.ONLINE) params.set('online', '1');
   game.set({ mode, src: `/game/?${params}`, loaded: false, progress: 0, failed: false });
 }
 
@@ -37,11 +44,11 @@ export function closeGame(): void {
 
 /** What the site tells the game about an online battle (Assets/Scripts/Game/Online/BridgeMessage.cs) */
 export enum GameCommand {
-  Prepare = 'prepare',
-  Start = 'start',
-  Snapshot = 'snapshot',
-  End = 'end',
-  Reset = 'reset',
+  PREPARE = 'prepare',
+  START = 'start',
+  SNAPSHOT = 'snapshot',
+  END = 'end',
+  RESET = 'reset',
 }
 
 export function postToGame(type: GameCommand, data: Record<string, unknown> = {}): void {
