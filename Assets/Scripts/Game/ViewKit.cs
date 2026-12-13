@@ -35,10 +35,16 @@ namespace SwarmWar.Game
                 : Mathf.Min(Mathf.Min(y + 0.85f, 0.3f - Mathf.Abs(x)), 0.2f));
             Star = MakeSprite((x, y) => 0.72f + 0.28f * Mathf.Cos(8f * Mathf.Atan2(y, x)) - Mathf.Sqrt(x * x + y * y));
 
-            // Meshes and the default material are taken from temporary primitives: that way they are guaranteed to be in the game build too.
-            Sphere = PrimitiveMesh(PrimitiveType.Sphere, out litTemplate);
-            Cylinder = PrimitiveMesh(PrimitiveType.Cylinder, out _);
-            Cube = PrimitiveMesh(PrimitiveType.Cube, out _);
+            // The same sizes as Unity's primitives, built here: GameObject.CreatePrimitive also adds a collider, and the
+            // physics module is not in the game build.
+            Sphere = SphereMesh();
+            Cylinder = CylinderMesh();
+            Cube = CubeMesh();
+
+            // The lit shader (Standard) is taken from a model's material: the models are in Resources, so it is in the build.
+            var bee = Resources.Load<GameObject>("Models/bee/bee");
+            Renderer beeRenderer = bee != null ? bee.GetComponentInChildren<Renderer>(true) : null;
+            litTemplate = new Material(beeRenderer != null ? beeRenderer.sharedMaterial.shader : Shader.Find("Standard"));
 
             var probe = new GameObject("probe").AddComponent<SpriteRenderer>();
             SpriteMaterial = probe.sharedMaterial;
@@ -278,12 +284,114 @@ namespace SwarmWar.Game
             return threadHalfWidth - Mathf.Min(toSpoke, toRing);
         }
 
-        private static Mesh PrimitiveMesh(PrimitiveType type, out Material material)
+        // ---------- meshes ----------
+        // Unity draws the faces whose corners go clockwise as seen from outside.
+
+        /// <summary>A smooth sphere of diameter 1, like Unity's Sphere primitive.</summary>
+        private static Mesh SphereMesh(int around = 24, int rings = 16)
         {
-            GameObject primitive = GameObject.CreatePrimitive(type);
-            Mesh mesh = primitive.GetComponent<MeshFilter>().sharedMesh;
-            material = primitive.GetComponent<MeshRenderer>().sharedMaterial;
-            UnityEngine.Object.Destroy(primitive);
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            for (int ring = 0; ring <= rings; ring++)
+            {
+                float polar = Mathf.PI * ring / rings; // from the top
+                for (int step = 0; step <= around; step++)
+                {
+                    float azimuth = 2 * Mathf.PI * step / around;
+                    var normal = new Vector3(Mathf.Sin(polar) * Mathf.Cos(azimuth), Mathf.Cos(polar), Mathf.Sin(polar) * Mathf.Sin(azimuth));
+                    vertices.Add(normal * 0.5f);
+                    normals.Add(normal);
+                }
+            }
+            for (int ring = 0; ring < rings; ring++)
+                for (int step = 0; step < around; step++)
+                {
+                    int topLeft = ring * (around + 1) + step;
+                    AddQuad(triangles, topLeft, topLeft + 1, topLeft + around + 2, topLeft + around + 1);
+                }
+            return NewMesh("Sphere", vertices, normals, triangles);
+        }
+
+        /// <summary>A cylinder of diameter 1 and height 2 standing on the Y axis, like Unity's Cylinder primitive.</summary>
+        private static Mesh CylinderMesh(int around = 24)
+        {
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            for (int step = 0; step <= around; step++)
+            {
+                float azimuth = 2 * Mathf.PI * step / around;
+                var normal = new Vector3(Mathf.Cos(azimuth), 0, Mathf.Sin(azimuth));
+                vertices.Add(normal * 0.5f + Vector3.up);
+                vertices.Add(normal * 0.5f + Vector3.down);
+                normals.Add(normal);
+                normals.Add(normal);
+            }
+            for (int step = 0; step < around; step++)
+                AddQuad(triangles, step * 2, step * 2 + 2, step * 2 + 3, step * 2 + 1);
+
+            foreach (float y in new[] { 1f, -1f })
+            {
+                int center = vertices.Count;
+                vertices.Add(new Vector3(0, y, 0));
+                normals.Add(new Vector3(0, y, 0));
+                for (int step = 0; step < around; step++)
+                {
+                    float azimuth = 2 * Mathf.PI * step / around;
+                    vertices.Add(new Vector3(Mathf.Cos(azimuth) * 0.5f, y, Mathf.Sin(azimuth) * 0.5f));
+                    normals.Add(new Vector3(0, y, 0));
+                }
+                for (int step = 0; step < around; step++)
+                {
+                    int current = center + 1 + step;
+                    int next = center + 1 + (step + 1) % around;
+                    // Seen from above the angle grows counterclockwise, seen from below clockwise
+                    if (y > 0) triangles.AddRange(new[] { center, next, current });
+                    else triangles.AddRange(new[] { center, current, next });
+                }
+            }
+            return NewMesh("Cylinder", vertices, normals, triangles);
+        }
+
+        /// <summary>A cube with edges of 1, like Unity's Cube primitive.</summary>
+        private static Mesh CubeMesh()
+        {
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            (Vector3 normal, Vector3 up)[] faces =
+            {
+                (Vector3.right, Vector3.up), (Vector3.left, Vector3.up), (Vector3.forward, Vector3.up), (Vector3.back, Vector3.up),
+                (Vector3.up, Vector3.forward), (Vector3.down, Vector3.forward),
+            };
+            foreach (var (normal, up) in faces)
+            {
+                Vector3 right = Vector3.Cross(normal, up); // to the right as seen from outside
+                int first = vertices.Count;
+                foreach (Vector3 corner in new[] { up - right, up + right, -up + right, -up - right })
+                {
+                    vertices.Add((normal + corner) * 0.5f);
+                    normals.Add(normal);
+                }
+                AddQuad(triangles, first, first + 1, first + 2, first + 3);
+            }
+            return NewMesh("Cube", vertices, normals, triangles);
+        }
+
+        /// <summary>Two triangles for corners given clockwise as seen from outside.</summary>
+        private static void AddQuad(List<int> triangles, int a, int b, int c, int d)
+        {
+            triangles.AddRange(new[] { a, b, c, a, c, d });
+        }
+
+        private static Mesh NewMesh(string name, List<Vector3> vertices, List<Vector3> normals, List<int> triangles)
+        {
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
             return mesh;
         }
 
