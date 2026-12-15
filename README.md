@@ -1,5 +1,8 @@
 # Swarm War
 
+Play online: https://swarm-war.pp.ua/
+Game Design Document: [GDD.md](GDD.md)
+
 A prototype strategy game about capturing hives with streams of bees. Unity 6000.7.0f1 LTS, 3D with an isometric camera, built-in render pipeline.
 
 ## How to run
