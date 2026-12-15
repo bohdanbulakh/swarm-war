@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="85" result="Passed" total="85" passed="85" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0,1034228">
+  <test-suite type="TestSuite" id="1000" name="Війна роїв" fullname="Війна роїв" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.103423" total="85" passed="85" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1098" name="SwarmWar.Tests.EditMode.dll" fullname="/home/bohdan/Documents/University/GameDev/SwarmWar/Library/ScriptAssemblies/SwarmWar.Tests.EditMode.dll" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.096119" total="85" passed="85" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="826872" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1099" name="SwarmWar" fullname="SwarmWar" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.095795" total="85" passed="85" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1100" name="Tests" fullname="SwarmWar.Tests" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.095650" total="85" passed="85" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="AiTests" fullname="SwarmWar.Tests.AiTests" classname="SwarmWar.Tests.AiTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.029180" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1004" name="Attack_CautiousAiDoesNotGoForATargetItCannotOutnumber" fullname="SwarmWar.Tests.AiTests.Attack_CautiousAiDoesNotGoForATargetItCannotOutnumber" methodname="Attack_CautiousAiDoesNotGoForATargetItCannotOutnumber" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="1914443286" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.012611" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1005" name="Attack_IgnoresTargetsOutOfRangeAndBehindRocks" fullname="SwarmWar.Tests.AiTests.Attack_IgnoresTargetsOutOfRangeAndBehindRocks" methodname="Attack_IgnoresTargetsOutOfRangeAndBehindRocks" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="1085151330" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000421" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="Attack_PicksTheWeakNeutralHiveOverAStrongerPlayerHive" fullname="SwarmWar.Tests.AiTests.Attack_PicksTheWeakNeutralHiveOverAStrongerPlayerHive" methodname="Attack_PicksTheWeakNeutralHiveOverAStrongerPlayerHive" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="241072328" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000704" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1003" name="Attack_WaitsUntilTheHiveHasEnoughBees" fullname="SwarmWar.Tests.AiTests.Attack_WaitsUntilTheHiveHasEnoughBees" methodname="Attack_WaitsUntilTheHiveHasEnoughBees" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="2131845276" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000217" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1006" name="Flowers_SendsAHiveToTheNearestFlowerBedFirst" fullname="SwarmWar.Tests.AiTests.Flowers_SendsAHiveToTheNearestFlowerBedFirst" methodname="Flowers_SendsAHiveToTheNearestFlowerBedFirst" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="401650161" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000339" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="Routes_AreDroppedOnceTheTargetIsOursOrTheHiveIsAlmostEmpty" fullname="SwarmWar.Tests.AiTests.Routes_AreDroppedOnceTheTargetIsOursOrTheHiveIsAlmostEmpty" methodname="Routes_AreDroppedOnceTheTargetIsOursOrTheHiveIsAlmostEmpty" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="356336898" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000339" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="Think_NeverTouchesAnotherSidesHives" fullname="SwarmWar.Tests.AiTests.Think_NeverTouchesAnotherSidesHives" methodname="Think_NeverTouchesAnotherSidesHives" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="1573846780" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000243" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1010" name="Update_AiStartsOnlyAfterItsDelay" fullname="SwarmWar.Tests.AiTests.Update_AiStartsOnlyAfterItsDelay" methodname="Update_AiStartsOnlyAfterItsDelay" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="1564369769" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001836" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1008" name="Upgrade_SpendsHoneyOnTheBiggestHive" fullname="SwarmWar.Tests.AiTests.Upgrade_SpendsHoneyOnTheBiggestHive" methodname="Upgrade_SpendsHoneyOnTheBiggestHive" classname="SwarmWar.Tests.AiTests" runstate="Runnable" seed="1638244583" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000802" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1011" name="LevelTests" fullname="SwarmWar.Tests.LevelTests" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" testcasecount="50" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.047160" total="50" passed="50" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1067" name="Balance_FileReadsAndUpgradesCostMoreEachLevel" fullname="SwarmWar.Tests.LevelTests.Balance_FileReadsAndUpgradesCostMoreEachLevel" methodname="Balance_FileReadsAndUpgradesCostMoreEachLevel" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="601186670" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.002489" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1057" name="Level_EveryPlayerHiveHasSomewhereToGo" fullname="SwarmWar.Tests.LevelTests.Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.002427" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1049" name="Level: level_01" fullname="SwarmWar.Tests.LevelTests.Level: level_01" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1947440877" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000832" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="Level: level_02" fullname="SwarmWar.Tests.LevelTests.Level: level_02" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="146842752" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000159" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="Level: level_03" fullname="SwarmWar.Tests.LevelTests.Level: level_03" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="327537970" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000120" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1052" name="Level: level_04" fullname="SwarmWar.Tests.LevelTests.Level: level_04" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1897079450" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000118" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1053" name="Level: level_05" fullname="SwarmWar.Tests.LevelTests.Level: level_05" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1727165183" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000108" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1054" name="Level: level_06" fullname="SwarmWar.Tests.LevelTests.Level: level_06" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="509809021" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000119" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="Level: level_07" fullname="SwarmWar.Tests.LevelTests.Level: level_07" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="592552436" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000108" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1056" name="Level: level_08" fullname="SwarmWar.Tests.LevelTests.Level: level_08" methodname="Level_EveryPlayerHiveHasSomewhereToGo" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1843457017" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000109" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1021" name="Level_HasTextsInBothLanguagesAndATimeForThreeStars" fullname="SwarmWar.Tests.LevelTests.Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001551" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1013" name="Level: level_01" fullname="SwarmWar.Tests.LevelTests.Level: level_01" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="289855382" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000430" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="Level: level_02" fullname="SwarmWar.Tests.LevelTests.Level: level_02" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="75586516" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000096" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="Level: level_03" fullname="SwarmWar.Tests.LevelTests.Level: level_03" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="312840324" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000074" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="Level: level_04" fullname="SwarmWar.Tests.LevelTests.Level: level_04" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1761643031" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000072" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="Level: level_05" fullname="SwarmWar.Tests.LevelTests.Level: level_05" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1323170534" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000065" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="Level: level_06" fullname="SwarmWar.Tests.LevelTests.Level: level_06" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1953415755" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000073" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="Level: level_07" fullname="SwarmWar.Tests.LevelTests.Level: level_07" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1192540803" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000073" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="Level: level_08" fullname="SwarmWar.Tests.LevelTests.Level: level_08" methodname="Level_HasTextsInBothLanguagesAndATimeForThreeStars" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="298471699" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000073" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1039" name="Level_HasThePlayerAndAnEnemyDrivenByAnAi" fullname="SwarmWar.Tests.LevelTests.Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.006200" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1031" name="Level: level_01" fullname="SwarmWar.Tests.LevelTests.Level: level_01" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1634779086" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.004746" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="Level: level_02" fullname="SwarmWar.Tests.LevelTests.Level: level_02" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="2106763810" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000141" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="Level: level_03" fullname="SwarmWar.Tests.LevelTests.Level: level_03" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="2110217587" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000096" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="Level: level_04" fullname="SwarmWar.Tests.LevelTests.Level: level_04" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1511679077" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000089" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="Level: level_05" fullname="SwarmWar.Tests.LevelTests.Level: level_05" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1320359578" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000081" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="Level: level_06" fullname="SwarmWar.Tests.LevelTests.Level: level_06" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1116773456" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000084" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1037" name="Level: level_07" fullname="SwarmWar.Tests.LevelTests.Level: level_07" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1003197138" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000239" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1038" name="Level: level_08" fullname="SwarmWar.Tests.LevelTests.Level: level_08" methodname="Level_HasThePlayerAndAnEnemyDrivenByAnAi" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="239526294" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000115" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1030" name="Level_NodesAreKnownKindsInsideTheFieldAndApart" fullname="SwarmWar.Tests.LevelTests.Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.006839" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1022" name="Level: level_01" fullname="SwarmWar.Tests.LevelTests.Level: level_01" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1844178135" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001022" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1023" name="Level: level_02" fullname="SwarmWar.Tests.LevelTests.Level: level_02" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1580187285" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000282" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="Level: level_03" fullname="SwarmWar.Tests.LevelTests.Level: level_03" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1491621325" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000197" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="Level: level_04" fullname="SwarmWar.Tests.LevelTests.Level: level_04" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1432430920" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000270" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="Level: level_05" fullname="SwarmWar.Tests.LevelTests.Level: level_05" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1900287486" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000247" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="Level: level_06" fullname="SwarmWar.Tests.LevelTests.Level: level_06" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1120523798" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000268" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="Level: level_07" fullname="SwarmWar.Tests.LevelTests.Level: level_07" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="2088546898" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.003190" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="Level: level_08" fullname="SwarmWar.Tests.LevelTests.Level: level_08" methodname="Level_NodesAreKnownKindsInsideTheFieldAndApart" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1422664850" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000469" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1066" name="Level_SurvivesAMinuteOfAiPlay" fullname="SwarmWar.Tests.LevelTests.Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.019340" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1058" name="Level: level_01" fullname="SwarmWar.Tests.LevelTests.Level: level_01" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="2045405648" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.002095" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1059" name="Level: level_02" fullname="SwarmWar.Tests.LevelTests.Level: level_02" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1468955942" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001198" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1060" name="Level: level_03" fullname="SwarmWar.Tests.LevelTests.Level: level_03" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="2007355256" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001940" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1061" name="Level: level_04" fullname="SwarmWar.Tests.LevelTests.Level: level_04" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="999726953" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.002166" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1062" name="Level: level_05" fullname="SwarmWar.Tests.LevelTests.Level: level_05" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="2070371795" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.005069" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1063" name="Level: level_06" fullname="SwarmWar.Tests.LevelTests.Level: level_06" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="595317344" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001921" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1064" name="Level: level_07" fullname="SwarmWar.Tests.LevelTests.Level: level_07" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="504286550" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001685" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1065" name="Level: level_08" fullname="SwarmWar.Tests.LevelTests.Level: level_08" methodname="Level_SurvivesAMinuteOfAiPlay" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1714589687" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.002357" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1048" name="Level_WeatherAndObstaclesAreValid" fullname="SwarmWar.Tests.LevelTests.Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001770" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1040" name="Level: level_01" fullname="SwarmWar.Tests.LevelTests.Level: level_01" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1855446672" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000364" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="Level: level_02" fullname="SwarmWar.Tests.LevelTests.Level: level_02" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1285167541" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000087" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="Level: level_03" fullname="SwarmWar.Tests.LevelTests.Level: level_03" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="5386759" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000067" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="Level: level_04" fullname="SwarmWar.Tests.LevelTests.Level: level_04" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="25370369" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000074" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="Level: level_05" fullname="SwarmWar.Tests.LevelTests.Level: level_05" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1003514488" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000072" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="Level: level_06" fullname="SwarmWar.Tests.LevelTests.Level: level_06" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="1242767116" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000173" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="Level: level_07" fullname="SwarmWar.Tests.LevelTests.Level: level_07" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="862848150" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000104" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="Level: level_08" fullname="SwarmWar.Tests.LevelTests.Level: level_08" methodname="Level_WeatherAndObstaclesAreValid" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="604851771" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000079" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1012" name="Levels_ThereAreSomeAndTheyAreNumberedWithoutGaps" fullname="SwarmWar.Tests.LevelTests.Levels_ThereAreSomeAndTheyAreNumberedWithoutGaps" methodname="Levels_ThereAreSomeAndTheyAreNumberedWithoutGaps" classname="SwarmWar.Tests.LevelTests" runstate="Runnable" seed="2083476402" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.002294" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1068" name="RemoteTests" fullname="SwarmWar.Tests.RemoteTests" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.008912" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1074" name="Apply_AnnouncesCapturedAndLostHivesFromThePlayersSide" fullname="SwarmWar.Tests.RemoteTests.Apply_AnnouncesCapturedAndLostHivesFromThePlayersSide" methodname="Apply_AnnouncesCapturedAndLostHivesFromThePlayersSide" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="911453231" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.003664" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1071" name="Apply_PutsNodesAndRoutesWhereTheServerHasThem" fullname="SwarmWar.Tests.RemoteTests.Apply_PutsNodesAndRoutesWhereTheServerHasThem" methodname="Apply_PutsNodesAndRoutesWhereTheServerHasThem" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="2070745316" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001654" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1075" name="Apply_ReportsHitsAndDepletedFlowerBeds" fullname="SwarmWar.Tests.RemoteTests.Apply_ReportsHitsAndDepletedFlowerBeds" methodname="Apply_ReportsHitsAndDepletedFlowerBeds" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="689866916" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000510" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1073" name="Apply_ReusesBeesAndDropsTheOnesThatAreGone" fullname="SwarmWar.Tests.RemoteTests.Apply_ReusesBeesAndDropsTheOnesThatAreGone" methodname="Apply_ReusesBeesAndDropsTheOnesThatAreGone" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="452845640" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000440" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1072" name="Apply_SwapsSidesAndMirrorsBeesForSideTwo" fullname="SwarmWar.Tests.RemoteTests.Apply_SwapsSidesAndMirrorsBeesForSideTwo" methodname="Apply_SwapsSidesAndMirrorsBeesForSideTwo" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="1032462073" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000363" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1069" name="ForSide_KeepsTheMapAsItIsForSideOne" fullname="SwarmWar.Tests.RemoteTests.ForSide_KeepsTheMapAsItIsForSideOne" methodname="ForSide_KeepsTheMapAsItIsForSideOne" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="1577829074" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000129" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1070" name="ForSide_MirrorsTheMapAndSwapsTheSidesForSideTwo" fullname="SwarmWar.Tests.RemoteTests.ForSide_MirrorsTheMapAndSwapsTheSidesForSideTwo" methodname="ForSide_MirrorsTheMapAndSwapsTheSidesForSideTwo" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="1975901338" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000246" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1076" name="Update_BetweenSnapshotsBeesFlyOnAndNothingIsDecidedLocally" fullname="SwarmWar.Tests.RemoteTests.Update_BetweenSnapshotsBeesFlyOnAndNothingIsDecidedLocally" methodname="Update_BetweenSnapshotsBeesFlyOnAndNothingIsDecidedLocally" classname="SwarmWar.Tests.RemoteTests" runstate="Runnable" seed="492497654" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000637" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1077" name="SharedScenarioTests" fullname="SwarmWar.Tests.SharedScenarioTests" classname="SwarmWar.Tests.SharedScenarioTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.002419" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1081" name="PlaysLikeTheServer" fullname="SwarmWar.Tests.SharedScenarioTests.PlaysLikeTheServer" classname="SwarmWar.Tests.SharedScenarioTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.001977" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1078" name="Shared: capture a neutral hive" fullname="SwarmWar.Tests.SharedScenarioTests.Shared: capture a neutral hive" methodname="PlaysLikeTheServer" classname="SwarmWar.Tests.SharedScenarioTests" runstate="Runnable" seed="1296660897" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000999" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="Shared: gather honey, upgrade, routes limited by level" fullname="SwarmWar.Tests.SharedScenarioTests.Shared: gather honey, upgrade, routes limited by level" methodname="PlaysLikeTheServer" classname="SwarmWar.Tests.SharedScenarioTests" runstate="Runnable" seed="1752941628" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000443" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="Shared: rocks and nodes block routes" fullname="SwarmWar.Tests.SharedScenarioTests.Shared: rocks and nodes block routes" methodname="PlaysLikeTheServer" classname="SwarmWar.Tests.SharedScenarioTests" runstate="Runnable" seed="2017931116" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000111" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1082" name="SwarmSimTests" fullname="SwarmWar.Tests.SwarmSimTests" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.006742" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1090" name="Flower_RouteBringsHoney" fullname="SwarmWar.Tests.SwarmSimTests.Flower_RouteBringsHoney" methodname="Flower_RouteBringsHoney" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="212110347" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000409" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1094" name="Guard_CanBeCapturedAndThenDefendsNewOwner" fullname="SwarmWar.Tests.SwarmSimTests.Guard_CanBeCapturedAndThenDefendsNewOwner" methodname="Guard_CanBeCapturedAndThenDefendsNewOwner" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1524210797" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000466" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1093" name="Guard_DoesNotShootBeesOfItsOwner" fullname="SwarmWar.Tests.SwarmSimTests.Guard_DoesNotShootBeesOfItsOwner" methodname="Guard_DoesNotShootBeesOfItsOwner" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1133866852" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000472" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1092" name="Guard_ShootsEnemyBeesFlyingPast" fullname="SwarmWar.Tests.SwarmSimTests.Guard_ShootsEnemyBeesFlyingPast" methodname="Guard_ShootsEnemyBeesFlyingPast" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="2043978356" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000575" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1097" name="Lose_WhenPlayerHasNoHives" fullname="SwarmWar.Tests.SwarmSimTests.Lose_WhenPlayerHasNoHives" methodname="Lose_WhenPlayerHasNoHives" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="993807542" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000183" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1091" name="Route_AlmostEmptyHiveSharesBeesBetweenAllRoutes" fullname="SwarmWar.Tests.SwarmSimTests.Route_AlmostEmptyHiveSharesBeesBetweenAllRoutes" methodname="Route_AlmostEmptyHiveSharesBeesBetweenAllRoutes" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="303242309" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000462" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1083" name="Route_CapturesWeakerNeutralHive" fullname="SwarmWar.Tests.SwarmSimTests.Route_CapturesWeakerNeutralHive" methodname="Route_CapturesWeakerNeutralHive" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1603595029" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000288" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1087" name="Route_FlowerBlocksOnlyWhileItHasNectar" fullname="SwarmWar.Tests.SwarmSimTests.Route_FlowerBlocksOnlyWhileItHasNectar" methodname="Route_FlowerBlocksOnlyWhileItHasNectar" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1744483744" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000172" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1086" name="Route_IsBlockedByNodeStandingInTheWay" fullname="SwarmWar.Tests.SwarmSimTests.Route_IsBlockedByNodeStandingInTheWay" methodname="Route_IsBlockedByNodeStandingInTheWay" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1706083309" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000139" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1088" name="Route_IsBlockedByRock" fullname="SwarmWar.Tests.SwarmSimTests.Route_IsBlockedByRock" methodname="Route_IsBlockedByRock" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="238236372" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000134" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1085" name="Route_LevelOneHiveKeepsOnlyOneRoute" fullname="SwarmWar.Tests.SwarmSimTests.Route_LevelOneHiveKeepsOnlyOneRoute" methodname="Route_LevelOneHiveKeepsOnlyOneRoute" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="79087794" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000165" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1084" name="Route_SecondToggleRemovesIt" fullname="SwarmWar.Tests.SwarmSimTests.Route_SecondToggleRemovesIt" methodname="Route_SecondToggleRemovesIt" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1777191934" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000131" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1089" name="Upgrade_NeedsHoneyAndSpendsIt" fullname="SwarmWar.Tests.SwarmSimTests.Upgrade_NeedsHoneyAndSpendsIt" methodname="Upgrade_NeedsHoneyAndSpendsIt" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="494803834" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000161" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1096" name="Win_WhenLastEnemyHiveIsCaptured" fullname="SwarmWar.Tests.SwarmSimTests.Win_WhenLastEnemyHiveIsCaptured" methodname="Win_WhenLastEnemyHiveIsCaptured" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1950998239" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000190" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1095" name="Wind_SpeedsUpBeesFlyingDownwindAndSlowsThoseFlyingUpwind" fullname="SwarmWar.Tests.SwarmSimTests.Wind_SpeedsUpBeesFlyingDownwindAndSlowsThoseFlyingUpwind" methodname="Wind_SpeedsUpBeesFlyingDownwindAndSlowsThoseFlyingUpwind" classname="SwarmWar.Tests.SwarmSimTests" runstate="Runnable" seed="1744386310" result="Passed" start-time="2026-12-14 23:54:08Z" end-time="2026-12-14 23:54:08Z" duration="0.000580" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: /home/bohdan/Documents/University/GameDev/SwarmWar/docs/testing/unity-editmode-results.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
